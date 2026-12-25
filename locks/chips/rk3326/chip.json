@@ -97,7 +97,7 @@
       "bytes": 132632
      },
      "ppxferd": {
-      "sha256": "81eb9cda1bb4f4d4e4195e1d5541f9517840db2b721b26944fe1afbea9d7ad0e",
+      "sha256": "d3072081f0e0546d086929e5236f3b37d1ee36171a316cae2ea575841f69da72",
       "bytes": 198008
      },
      "dropbear": {
@@ -136,7 +136,7 @@
   "file_transfer": {
    "binaries": {
     "ppxferd": {
-     "sha256": "81eb9cda1bb4f4d4e4195e1d5541f9517840db2b721b26944fe1afbea9d7ad0e",
+     "sha256": "d3072081f0e0546d086929e5236f3b37d1ee36171a316cae2ea575841f69da72",
      "bytes": 198008
     }
    }

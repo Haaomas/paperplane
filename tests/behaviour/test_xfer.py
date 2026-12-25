@@ -801,6 +801,17 @@ class TopFolderCard(unittest.TestCase):
             self.assertEqual(self.files(at), ["./a.srm"])
         self.assertEqual(self.ask("DELETE", "/Roms/snes/a.srm"), 204)
 
+    def test_a_file_moves_to_a_bios_folder_that_is_muoss(self):
+        r = self.box.sh(f"mkdir -p {self.CARD}/MUOS/bios && umount /mnt/games/Bios && mount -o bind {self.CARD}/MUOS/bios /mnt/games/Bios")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        try:
+            self.assertEqual(self.c.request("PUT", "/Roms/snes/b.bin", b"bios")[0], 201)
+            self.assertEqual(self.ask("MOVE", "/Roms/snes/b.bin", "/Bios/b.bin"), 201)
+            self.assertEqual(self.files("MUOS/bios"), ["./b.bin"])
+            self.assertEqual(self.ask("DELETE", "/Bios/b.bin"), 204)
+        finally:
+            self.box.sh(f"umount /mnt/games/Bios && mount -o bind {self.CARD}/bios /mnt/games/Bios && rm -r {self.CARD}/MUOS")
+
     def test_the_games_folders_are_kept_by_their_other_name_too(self):
         for path in ("/Roms/Saves", "/Roms/bios"):
             self.assertEqual(self.ask("DELETE", path), 403)
