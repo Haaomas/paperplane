@@ -147,7 +147,9 @@
         "hdmi": {"type": "boolean", "description": "A TV output: the custom menu's PP_CAP_HDMI."},
         "sticks": {"type": "integer", "minimum": 0, "maximum": 4,
                    "description": "Analog sticks: the custom menu's PP_CAP_STICKS (Input test and PPSSPP's sticks take no more)."},
-        "rumble": {"type": "boolean", "description": "A rumble motor (data only until the menu reads it at run time)."}
+        "rumble": {"type": "boolean", "description": "A rumble motor (data only until the menu reads it at run time)."},
+        "power_on_hold_ms": {"enum": [128, 512, 1000, 2000],
+                             "description": "The power chip's factory power-on hold (the AXP717's ONLEVEL): PP_POWER_ON_HOLD_MS, what the custom menu's Tap to power restores when off; none: no Tap to power."}
       }
     },
     "sequence": {

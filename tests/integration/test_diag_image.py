@@ -310,6 +310,12 @@ class GamesSetup(ImageCase):
         self.assertEqual((pin["package"], pin["output"]), ("ppupdate", "ppupdate"))
         self.assertIn("packages/ppupdate/ppupdate.c", sys.modules["pkg"].key_doc("ppupdate")["inputs"])
 
+    def test_no_power_hold_tool_on_the_rk3326(self):
+        """Tap to power is the H700's (its power chip): no pphold, nothing in the manifest, no hold in the facts."""
+        self.assertNotIn("/" + common.POWER_HOLD_TOOL, self.tree)
+        self.assertEqual(self.manifest["power_hold"], "none")
+        self.assertIn("PP_POWER_ON_HOLD_MS=''\n", self.fs.read(self.tree["/" + common.DEVICE_FACTS_CONF]).decode())
+
     def test_skeleton_has_the_empty_update_folder(self):
         entries = self.games_entries()
         self.assertEqual(entries.get("/Update"), {"dir": True})
@@ -772,7 +778,7 @@ class DeviceFactsOnRoot(ImageCase):
             self.assertEqual(self.fs.read(self.tree[path]).decode(), text, path)
             self.assertEqual(self.fs.inode(self.tree[path])["mode"] & 0o777, 0o644, path)
         self.assertEqual((report["keys"], report["hooks"]["functions"]),
-                         (47, ["pp_dev_test_registers", "pp_dev_reset_reason", "pp_dev_pmic_source"]))  # +HDMI, +BT, +sticks
+                         (48, ["pp_dev_test_registers", "pp_dev_reset_reason", "pp_dev_pmic_source"]))  # +HDMI, +BT, +sticks, +hold
         self.assertEqual(report["sha256"], hashlib.sha256(facts["text"].encode()).hexdigest())
 
 
@@ -992,7 +998,7 @@ class DeviceFactsRecord(unittest.TestCase):
         stage = tempfile.mkdtemp(prefix="pp-stage-")
         self.addCleanup(shutil.rmtree, stage, True)
         report = common.stage_device_facts(stage, facts)
-        self.assertEqual(report["keys"], 47)  # with PP_CAP_HDMI, PP_CAP_BLUETOOTH, PP_CAP_STICKS
+        self.assertEqual(report["keys"], 48)  # with PP_CAP_HDMI, PP_CAP_BLUETOOTH, PP_CAP_STICKS, PP_POWER_ON_HOLD_MS
         for rel in (common.DEVICE_FACTS_CONF, common.DEVICE_HOOKS_PATH):
             self.assertEqual(os.stat(os.path.join(stage, rel)).st_mode & 0o777, 0o644)
         for name in ("paperplane-device", "device-hooks.sh"):

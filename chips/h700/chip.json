@@ -56,7 +56,8 @@
    "sd_tuning_cache": false,
    "reboot_test": false,
    "hdmi": true,
-   "lid": false
+   "lid": false,
+   "power_on_hold_ms": 1000
   },
   "sequence": {
    "dir": "extlinux",
@@ -333,6 +334,15 @@
    "ppupdate": {
     "package": "ppupdate",
     "output": "ppupdate"
+   }
+  }
+ },
+ "power_hold": {
+  "comment": "Tap to power: pphold, the static AArch64 writer of the power chip's power-on hold (packages/pphold), on every device whose data gives capabilities.power_on_hold_ms.",
+  "binaries": {
+   "pphold": {
+    "package": "pphold",
+    "output": "pphold"
    }
   }
  },

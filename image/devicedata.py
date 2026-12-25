@@ -219,6 +219,8 @@ FACT_SOURCES = (
     ("PP_CAP_BLUETOOTH", lambda dev, d: _flag(_get(d, "wireless.bluetooth"))),
     # The analog sticks the device has (none given: the menu takes what the joypad reports).
     ("PP_CAP_STICKS", ("capabilities.sticks", str)),
+    # The power chip's factory power-on hold, for the menu's Tap to power and powerhold.sh (none: no such setting).
+    ("PP_POWER_ON_HOLD_MS", ("capabilities.power_on_hold_ms", str)),
 )
 
 

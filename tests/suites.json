@@ -181,6 +181,17 @@
    "limit": 120
   },
   {
+   "name": "test_pphold",
+   "argv": [
+    "python3",
+    "-I",
+    "tests/unit/test_pphold.py"
+   ],
+   "tier": "fast",
+   "unittest": true,
+   "limit": 120
+  },
+  {
    "name": "test_ppbootctl",
    "argv": [
     "python3",
@@ -285,6 +296,17 @@
     "python3",
     "-I",
     "tests/behaviour/test_bootctl.py"
+   ],
+   "tier": "fast",
+   "unittest": true,
+   "limit": 120
+  },
+  {
+   "name": "test_power_hold",
+   "argv": [
+    "python3",
+    "-I",
+    "tests/behaviour/test_power_hold.py"
    ],
    "tier": "fast",
    "unittest": true,

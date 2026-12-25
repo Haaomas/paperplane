@@ -436,8 +436,8 @@ def stage_root(*, applets, bb_boot, bt_audio, bt_in, debian_copyrights, device_f
                ports_shared, release, repo_root, stage, warnings, wifi_parameters, wifi_pins, wifi_tools, wireless, **_):
     """The rest of the root, after the boot module's own files: the device facts, busybox-boot, the games root
     (libraries, Mesa, module trees), Wi-Fi, Bluetooth, Ports, the Debian packages' copyright files, the GAMES skeleton
-    and its layout, the boot control and update tools, the release and update keys files (release.stage), the name
-    lookup files;
+    and its layout, the boot control, update and power hold tools, the release and update keys files (release.stage),
+    the name lookup files;
     then the checks: the libraries (every dynamic ELF loads) or none, name lookup and TLS, the frontend's static
     programs, the start-up path."""
     device_facts_report = common.stage_device_facts(stage, device_facts)
@@ -465,6 +465,7 @@ def stage_root(*, applets, bb_boot, bt_audio, bt_in, debian_copyrights, device_f
     games_report = common.stage_games_setup(stage, pins, repo_root, games_readme, game_dirs, layout)
     boot_control_report = common.stage_boot_control(stage, pins, repo_root)
     update_report = common.stage_update_tool(stage, pins, repo_root)
+    power_hold_report = common.stage_power_hold(stage, pins, repo_root, device_facts["facts"])
     release_report = release_lib.stage(stage, release, warnings)
     # glibc looks names up by its built-in modules (glibc 2.41), but reads /etc/nsswitch.conf and /etc/hosts: written
     # when a program on the root looks names up (common.stage_name_lookup).
@@ -516,7 +517,8 @@ def manifest_part(*, applets, bb, bb_boot, boot_control_report, bt_audio_report,
                   ext4_info, frontend, frontend_dir, frontend_files, frontend_overlay, frontend_static_report, games_in,
                   games_pins, games_report, games_staged, libraries_report, libs_dir, mesa_dir, mformat, mke2fs,
                   mod_trees, netapps_report, network_report, overlay_hashes, pins, pins_file, ports, ports_pins, ports_staged,
-                  ports_build_dir, ports_extra_dir, ports_libs_dir, release_report, replaced, room, startup_report,
+                  ports_build_dir, ports_extra_dir, ports_libs_dir, power_hold_report, release_report, replaced, room,
+                  startup_report,
                   system, update_report, version, warnings, wireless_report, built_from=None, **_):
     """The root's part of the image manifest: the frontend, the games root, Ports, the GAMES skeleton, the root's files
     and checks, BusyBox, the start-up path, name lookup and TLS, ext4, the inputs and tools, and the commits the build
@@ -555,6 +557,7 @@ def manifest_part(*, applets, bb, bb_boot, boot_control_report, bt_audio_report,
         "boot_control": boot_control_report,
         "release": release_report,
         "update": update_report,
+        "power_hold": power_hold_report or "none",
         "root": {
             "system_sha256": {rel: common.sha256_file(os.path.join(system, rel))
                               for rel, _m in common.overlay_files(system)},

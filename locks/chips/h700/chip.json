@@ -172,6 +172,14 @@
     }
    }
   },
+  "power_hold": {
+   "binaries": {
+    "pphold": {
+     "sha256": "69e07516a43471361a64021acb32a36d1ae853b6edd60e9827c168e31484dc97",
+     "bytes": 67080
+    }
+   }
+  },
   "bt_audio": {
    "modules": {
     "h1": {

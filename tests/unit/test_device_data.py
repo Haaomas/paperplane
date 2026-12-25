@@ -141,6 +141,11 @@ class Facts(unittest.TestCase):
         one = copy.deepcopy(devicedata.load(ROOT, "rg40xxh")["data"])
         one["capabilities"]["sticks"] = 1
         self.assertEqual(devicedata.facts("rgone", one)["PP_CAP_STICKS"], "1")
+        # Tap to power: the factory power-on hold on every H700 device, none on the RK3326's (no such setting there).
+        self.assertEqual({d: devicedata.load(ROOT, d)["facts"]["PP_POWER_ON_HOLD_MS"] for d in DEVICES},
+                         {d: "1000" if chip == "h700" else "" for d, chip in DEVICES.items()})
+        one["capabilities"]["power_on_hold_ms"] = 2000
+        self.assertEqual(devicedata.facts("rgone", one)["PP_POWER_ON_HOLD_MS"], "2000")
         # The RG SP's record values are its own, not copies of the V4's. The text menu's titles: the device's name
         # without a brand.
         rg = devicedata.load(ROOT, "rg-sp")["facts"]

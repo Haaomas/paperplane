@@ -967,6 +967,9 @@ DEVICE_FACT_KEYS = {
     "PP_CAP_HDMI": _FACT_FLAG,
     "PP_CAP_BLUETOOTH": _FACT_FLAG,
     "PP_CAP_STICKS": r"[0-4]?",
+    # Tap to power: the power chip's factory power-on hold, which the setting's Off restores; empty on a device
+    # without the setting. powerhold.sh and the custom menu run pphold (POWER_HOLD_TOOL) only with a value.
+    "PP_POWER_ON_HOLD_MS": r"(?:128|512|1000|2000)?",
 }
 # The button codes the text menu names from the facts (common.sh key_name, menu.sh): each a different code.
 INPUT_CODE_FACTS = (("select_code", "PP_KEY_SELECT"), ("start_code", "PP_KEY_START"), ("x_code", "PP_KEY_X"),
@@ -1522,6 +1525,24 @@ def stage_update_tool(stage: str, pins: dict, repo_root: str) -> dict:
             "games_folder": GAMES_UPDATE_DIR,
             "used_by": "the menu's Update screen (check, install); boot.sh after a trial start was marked good "
                        "(done) (packages/ppupdate)"}
+
+
+POWER_HOLD_TOOL = "usr/sbin/pphold"
+
+
+def stage_power_hold(stage: str, pins: dict, repo_root: str, facts: dict):
+    """pphold on the root (POWER_HOLD_TOOL), as the chip's power_hold.binaries.pphold pins it, on a device whose facts
+    give PP_POWER_ON_HOLD_MS; nothing on any other. Returns its report, or None."""
+    if not facts["PP_POWER_ON_HOLD_MS"]:
+        return None
+    pin = (pins.get("power_hold") or {}).get("binaries", {}).get("pphold")
+    if not pin:
+        raise BuildError("PP_POWER_ON_HOLD_MS needs pphold: the chip's power_hold.binaries.pphold")
+    data = stage_static_tool(stage, POWER_HOLD_TOOL, pin, repo_root, "power hold")
+    return {"tool": "/" + POWER_HOLD_TOOL, "sha256": pin["sha256"], "bytes": len(data),
+            "factory_ms": int(facts["PP_POWER_ON_HOLD_MS"]),
+            "used_by": "powerhold.sh once a boot (boot.sh's services timer), and the menu's Tap to power "
+                       "(packages/pphold)"}
 
 
 # ------------------------------------------------------------------ Wi-Fi ---

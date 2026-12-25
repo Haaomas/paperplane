@@ -344,6 +344,7 @@ services_timer() {
     sleep_until "$due" 7.5
     mark t_settled
     bootctl_step
+    [ -x "$PAPERPLANE_ROOT/usr/sbin/pphold" ] && "$LIB/powerhold.sh"
     [ -e "$RUN_DIR/shutting_down" ] && note "settled timer at uptime $UPTIME_NOW: a power-off or reboot was under way"
     start_logger_once
     wake_logger settled

@@ -744,6 +744,8 @@ compose_txt() {
     [ -e "$RUN_DIR/update_done" ] && section 'update file removed' cat "$RUN_DIR/update_done"
     bootctl=$PAPERPLANE_ROOT/usr/sbin/ppbootctl
     [ -x "$bootctl" ] && section 'boot control record' "$bootctl" show
+    # Tap to power: what this boot wrote to the power chip (powerhold.sh).
+    [ -e "$RUN_DIR/power_hold" ] && section 'power-on hold written' cat "$RUN_DIR/power_hold"
     # The soak test's own notes for this boot (soaktest, a test kit's image).
     [ -e "$RUN_DIR/soaktest.log" ] && section 'soak test' cat "$RUN_DIR/soaktest.log"
     [ -s "$RUN_DIR/soaktest.err" ] && section 'soak test errors' cat "$RUN_DIR/soaktest.err"

@@ -631,6 +631,17 @@ class BuiltImage(unittest.TestCase):
         self.assertEqual(self.fs.inode(self.tree["/usr/sbin/ppbootctl"])["mode"] & 0o777, 0o755)
         self.assertEqual(self.manifest["boot_control"]["sha256"], pin["sha256"])
 
+    def test_pphold_on_every_root(self):
+        """Tap to power: pphold from the build cache, and the chip's factory hold in the facts for the menu and
+        boot.sh."""
+        pin = h700.load_pins()["power_hold"]["binaries"]["pphold"]
+        self.assertEqual((pin["package"], pin["output"]), ("pphold", "pphold"))
+        self.assertEqual(hashlib.sha256(self.root_file("/usr/sbin/pphold")).hexdigest(), pin["sha256"])
+        self.assertEqual(self.fs.inode(self.tree["/usr/sbin/pphold"])["mode"] & 0o777, 0o755)
+        self.assertEqual((self.manifest["power_hold"]["tool"], self.manifest["power_hold"]["sha256"],
+                          self.manifest["power_hold"]["factory_ms"]), ("/usr/sbin/pphold", pin["sha256"], 1000))
+        self.assertIn("PP_POWER_ON_HOLD_MS='1000'\n", self.root_file("/etc/paperplane-device").decode())
+
     def test_a_sequence_keeps_every_boot_file_on_boot(self):
         """A kit with a boot sequence: the kernel, trees and entry files on BOOT as before (sequence.sh rewrites BOOT's
         extlinux.conf; the loader reaches it because the system has no /boot/extlinux/extlinux.conf), root=/dev/
@@ -835,7 +846,7 @@ class BuiltImage(unittest.TestCase):
         self.assertEqual(self.fs.inode(self.tree["/etc/paperplane-device"])["mode"] & 0o777, 0o644)
         self.assertNotIn("/lib/paperplane/device-hooks.sh", self.tree)
         report = self.manifest["root"]["device_facts"]
-        self.assertEqual((report["file"], report["keys"], report["hooks"]), ("/etc/paperplane-device", 47, None))  # with PP_CAP_HDMI, PP_CAP_BLUETOOTH, PP_CAP_STICKS
+        self.assertEqual((report["file"], report["keys"], report["hooks"]), ("/etc/paperplane-device", 48, None))  # with PP_CAP_HDMI, PP_CAP_BLUETOOTH, PP_CAP_STICKS, PP_POWER_ON_HOLD_MS
         self.assertIn("PP_RESTART_WORD='Restarting'\n", facts["text"])
 
     def test_overlay_names_and_modes(self):

@@ -1,0 +1,14 @@
+{
+  "comment": "pphold, PaperPlane's writer of the power chip's power-on hold (H700 devices).",
+  "format": 1,
+  "name": "pphold",
+  "version": "1",
+  "licence": "GPL-3.0-or-later",
+  "build": {
+    "sdk": "musl",
+    "script": "packages/pphold/build.sh",
+    "inputs": ["packages/pphold/pphold.c"],
+    "outputs": ["pphold"],
+    "toolchain": "Alpine 3.20 gcc 13.2.1_git20240309-r1, musl-dev 1.2.5-r4, binutils 2.42-r1 (sdk/musl)"
+  }
+}
