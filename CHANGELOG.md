@@ -3,6 +3,39 @@
 What's new in each PaperPlane release, newest first, for the system and its menu together. Each section is also
 that release's notes on GitHub. A release's tag is `vMAJOR.MINOR.PATCH`, in this repository and the menu's.
 
+## 0.2.0 (2026-12-27)
+
+This is a beta. Update from Settings > General > Update, or write the image to a new card.
+
+### New
+- RetroAchievements and offline RetroAchievements. Settings > Apps > RetroAchievements.
+- SD card 2: A games card from muOS, knulli, NextUI, ArkOS or dArkOS works as it is, and most in-game saves carry over.
+- New systems: Arcade, Neo Geo, Atari 2600 and Atari Lynx.
+- Change games without leaving the one you are in: Menu + Select (F + Select on the A10 Mini V4 and R36S).
+- D-pad as stick, for games that need an analog stick: Menu + A (F + A).
+- Tap to power: a short press turns the device on (Allwinner H700 devices). Settings > General.
+- Game lists show scraped names, and Left and Right open the previous or next system.
+
+### Better
+- Faster start-up: under 1 second from the power LED to the menu on the RG SP.
+- Scraper: it no longer gets stuck and shows the game it is working on
+- Clearer settings
+- A newer in-game save is no longer replaced by an older resume state.
+
+### Fixed
+- Bluetooth sometimes did not start.
+- The D-pad could get stuck in the menu.
+
+### Devices
+- Moved to supported: Anbernic RG34XX SP, RG35XX SP, RG35XX H, RG35XX Pro and RG CubeXX.
+
+### Updating from 0.1.0
+- Set Settings > General > Update channel to Beta to find this version over Wi-Fi.
+- Game folders get new names once, for example `Roms/GBA` becomes `Roms/gba`. Your games, saves and settings are kept.
+- With Syncthing: wait for "Up to date" on every device, then turn it off on all of them. Update them all, start each one twice, and turn Syncthing on again. On a computer, rename its folders by hand first.
+- Moving games to a second card: Update first and start the device twice, then copy your folders.
+- Going back to 0.1.0 shows empty game lists, because it doesn't know the new folder names.
+
 ## 0.1.0 (2026-12-21)
 
 The first public release of PaperPlane, a fast-booting custom firmware for small Linux handhelds. This is a beta.
