@@ -4896,6 +4896,8 @@ class SplitPins(unittest.TestCase):
         """A quarter-turned panel's rotation reaches the command line beside its size; no other model gets the word."""
         rotated = {}
         for name in sorted(os.listdir(os.path.join(ROOT, "devices"))):
+            if not os.path.isdir(os.path.join(ROOT, "devices", name)):
+                continue
             with open(os.path.join(ROOT, "devices", name, "device.json")) as fh:
                 data = json.load(fh)
             if data["chip"] != "h700":

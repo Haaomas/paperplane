@@ -186,6 +186,13 @@ class Box:
             time.sleep(0.05)
         return self.summary()
 
+    def log_with(self, regex, timeout=60):  # hang guard
+        """The server's log once regex is in it: a request's line is written after its answer is sent."""
+        end = time.time() + timeout
+        while time.time() < end and not re.search(regex, self.file("xfer.log")):
+            time.sleep(0.05)
+        return self.file("xfer.log")
+
     def close(self):
         lifeline.stop(self.life, self.name)
         shutil.rmtree(self.top, ignore_errors=True)
@@ -887,7 +894,7 @@ class Token(unittest.TestCase):
         self.assertEqual((st, h["Location"]), (303, "/"))
         st, h, _ = self.none.request("GET", f"http://{self.box.ip}/Roms/?k={TOKEN}")
         self.assertEqual((st, h["Location"]), (303, "/Roms/"))
-        log = self.box.file("xfer.log")
+        log = self.box.log_with(r" GET http://\S+/Roms/\?k=- 303 ")
         self.assertRegex(log, r" GET /\?k=- 303 bytes=\d+ ms=\d+ auth=token ua=-\n")
         self.assertRegex(log, r" HEAD /Roms/\?k=- 303 bytes=\d+ ms=\d+ auth=token ua=-\n")
         self.assertRegex(log, r" GET /Roms/GBA/\?x=1&k=- 303 ")
@@ -908,13 +915,14 @@ class Token(unittest.TestCase):
             self.assertTrue(h.get_all("WWW-Authenticate")[0].startswith('Digest realm="PaperPlane"'), k)
             self.assertIsNone(h.get("Set-Cookie"), k)
             self.assertIsNone(h.get("Location"), k)
-        log = self.box.file("xfer.log")
-        self.assertRegex(log, r" GET /\?k=- 401 bytes=\d+ ms=\d+ auth=bad token=bad ua=-\n")
+        bad = r" GET /\?k=- 401 bytes=\d+ ms=\d+ auth=bad token=bad ua=-\n"
+        self.assertRegex(self.box.log_with(bad), bad)
         # With the password as well: in, and to the address without the dead token.
         st, h, _ = Client(self.box, auth="basic").request("GET", "/?k=wrong")
         self.assertEqual((st, h["Location"]), (303, "/"))
         self.assertRegex(h["Set-Cookie"], COOKIE_RE)
-        self.assertRegex(self.box.file("xfer.log"), r" GET /\?k=- 303 bytes=\d+ ms=\d+ auth=password token=bad ua=-\n")
+        good = r" GET /\?k=- 303 bytes=\d+ ms=\d+ auth=password token=bad ua=-\n"
+        self.assertRegex(self.box.log_with(good), good)
         self.assertNotIn(TOKEN, self.box.file("xfer.log"))
 
     def test_only_get_and_head(self):
@@ -923,7 +931,8 @@ class Token(unittest.TestCase):
             st, _, _ = self.none.request(m, f"/Roms/t-{m}.txt?k={TOKEN}", body=b"" if m == "PUT" else None)
             self.assertEqual(st, 401, m)
         self.assertEqual(self.box.sh("ls /mnt/games/Roms").stdout.split(), ["GBA", "game.zip"])
-        self.assertRegex(self.box.file("xfer.log"), r" PUT /Roms/t-PUT.txt\?k=- 401 bytes=0 ms=\d+ auth=none ua=-\n")
+        put = r" PUT /Roms/t-PUT.txt\?k=- 401 bytes=0 ms=\d+ auth=none ua=-\n"
+        self.assertRegex(self.box.log_with(put), put)
         # OPTIONS needs no login, and k= changes nothing there.
         st, h, _ = self.none.request("OPTIONS", f"/?k={TOKEN}")
         self.assertEqual((st, h.get("Location")), (200, None))
@@ -952,7 +961,7 @@ class Token(unittest.TestCase):
         for i, (agent, _) in enumerate(agents):
             st, _, _ = self.none.request("GET", f"/?n={i}&k={TOKEN}", headers={"User-Agent": agent})
             self.assertEqual(st, 303, agent)
-        log = self.box.file("xfer.log")
+        log = self.box.log_with(rf" GET /\?n={len(agents) - 1}&k=- 303 ")
         for i, (agent, word) in enumerate(agents):
             self.assertRegex(log, rf" GET /\?n={i}&k=- 303 bytes=\d+ ms=\d+ auth=token ua={word}\n", agent)
         for part in ("iPhone", "iPad", "Mac OS", "Macintosh", "Android", "FakePhone", "FakeOS", "X11", "Windows NT",
@@ -994,7 +1003,8 @@ class TokenSession(unittest.TestCase):
             self.assertEqual(st, 401)
             st, _, _ = none.request("GET", f"/?k={TOKEN}", headers={"Cookie": old_cookie}, retry=False)
             self.assertEqual(st, 401)
-            self.assertRegex(box.file("xfer.log"), r" GET /\?k=- 401 bytes=\d+ ms=\d+ auth=bad token=bad cookie=old ua=-\n")
+            old = r" GET /\?k=- 401 bytes=\d+ ms=\d+ auth=bad token=bad cookie=old ua=-\n"
+            self.assertRegex(box.log_with(old), old)
             st, h, _ = none.request("GET", f"/?k={new}")
             self.assertEqual((st, h["Location"]), (303, "/"))
             # A short or bad token file: no start (exit 4), as the pass file.
@@ -1258,7 +1268,7 @@ class Browser(unittest.TestCase):
             self.assertIn("ALL PASSED", r.stdout, r.stdout + r.stderr)
             print("\n" + next((l for l in r.stdout.splitlines() if l.startswith("widths ")), "no widths")[:300], file=sys.stderr)
             if token:
-                log = box.file("xfer.log")
+                log = box.log_with(r" PUT /one.gba 201 ")
                 self.assertEqual([l for l in out.splitlines() if l.startswith("auth ")], [], out)  # no password sent
                 self.assertNotRegex(log, r" 401 bytes=", log)
                 self.assertRegex(log, r" GET /\?k=- 303 bytes=\d+ ms=\d+ auth=token ua=chrome\n")
@@ -1266,7 +1276,7 @@ class Browser(unittest.TestCase):
                 check_one_login(self, log, "/one.gba")
             elif one_login:
                 self.assertEqual({l.split()[1] for l in out.splitlines() if l.startswith("auth ")}, {"Digest"})
-                check_one_login(self, box.file("xfer.log"), "/one.gba")
+                check_one_login(self, box.log_with(r" PUT /one.gba 201 "), "/one.gba")
             else:
                 self.assertEqual({l.split()[1] for l in out.splitlines() if l.startswith("auth ")}, {"Digest"})
                 self.assertRegex(box.file("xfer.log"), r"PUT /one.gba 401 bytes=0 ms=\d+ auth=none ua=chrome\n", box.file("xfer.log"))
@@ -1325,7 +1335,7 @@ class WebKit(unittest.TestCase):
                                 "python3", "-I", "/x/webkit.py", box.ip, USER, PASSWORD, "/t/big.bin", *token],
                                capture_output=True, text=True, timeout=600)
             self.assertIn("ALL PASSED", r.stdout, r.stdout + r.stderr[-3000:])
-            log = box.file("xfer.log")
+            log = box.log_with(r" PUT /big.bin 201 ")
             check_one_login(self, log, "/big.bin")
             self.assertEqual(box.sh("stat -c %s /mnt/games/big.bin").stdout.strip(), "41943040")
             print("\nwebkit: " + str(r.stdout.count("PASS ")) + " checks passed; 401s: "
@@ -1638,10 +1648,10 @@ class Service(unittest.TestCase):
         self.assertIn("Location: /", r.stdout)
         self.assertRegex(r.stdout, r"Set-Cookie: pps=[0-9a-f]{32}; Path=/; HttpOnly; SameSite=Strict")
         self.assertIn(" token=yes ", self.read("run/paperplane/xfer.log"))
-        self.assertRegex(self.read("run/paperplane/xfer.log"), r" GET /\?k=- 303 bytes=\d+ ms=\d+ auth=token ua=other\n")
         self.ppxfer("stop", env=env)
         self.assertIn("state=off", self.read("run/ppxfer/summary"))
         log = self.read("run/paperplane/xfer.log")
+        self.assertRegex(log, r" GET /\?k=- 303 bytes=\d+ ms=\d+ auth=token ua=other\n")
         self.assertIn("start ip=set port=8080", log)
         self.assertRegex(log, r"stop uploads=0 bytes=0 aborted=0 s=\d+")
 
