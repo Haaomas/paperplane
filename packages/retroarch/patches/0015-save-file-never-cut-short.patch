@@ -1,0 +1,213 @@
+Origin: ours (PaperPlane).
+Licence: GPL-3.0-or-later, as RetroArch.
+PaperPlane, every chip: a save file longer than the core's save RAM keeps its rest.
+
+What: save.c, both writers of the save files: content_save_ram_file (the exit, the commands, the resume request's and
+the game switcher's saves) and the autosave thread. For RETRO_MEMORY_SAVE_RAM, when the file on the card holds more
+than the core gives (an RZIP file: its unpacked size), the core's bytes are written with the file's rest after them.
+The clock (RETRO_MEMORY_RTC) is written as before. A lock keeps the two writers apart: one would otherwise find the
+file the other has just emptied, and take it for a short one.
+
+Why: mGBA and arqGBA find a GBA save chip's size by use. Until the game has reached past the start of its save they
+report 512 bytes of an 8 KB EEPROM, or 64 KB of a 128 KB Flash, and RetroArch wrote that over the whole file.
+
+A file that is not longer is only opened for its size, and what is written is upstream's. An old file that can't be
+read is written over, as upstream does; of one that ends early, what could be read is kept. Upstream reads a file
+longer than the save RAM up to the core's size, so the rest never reaches a core that does not ask for it.
+
+Applied by every chip's build, under the same patch.log rule. Against RetroArch v1.22.2 (69a4f0ea) with 0001-0014
+applied.
+
+--- a/save.c
++++ b/save.c
+@@ -58,6 +58,7 @@
+ struct autosave_st
+ {
+    autosave_t **list;
++   slock_t *file_lock;  /* PaperPlane: one writer of a save file at a time */
+    unsigned num;
+ };
+ 
+@@ -78,12 +79,48 @@
+    sthread_t *thread;
+    size_t bufsize;
+    unsigned interval;
++   unsigned type;
+    uint8_t flags;
+ };
+ 
+ static struct autosave_st autosave_state;
++#endif
+ 
++/* PaperPlane: a core that finds a save chip's size by use reports a small one while the game has touched only the
++ * start of its save. When the file at path holds more than the core's len bytes: a buffer (to be freed) with the core's
++ * bytes and then the file's rest, its size in *len. Otherwise, or when the file can't be read, NULL. */
++static void *pp_sram_with_rest(const char *path, unsigned type,
++      const void *data, size_t *len)
++{
++   int64_t size;
++   void *buf          = NULL;
++   intfstream_t *file = NULL;
+ 
++   if (     type != RETRO_MEMORY_SAVE_RAM
++         || !(file = intfstream_open_rzip_file(path,
++               RETRO_VFS_FILE_ACCESS_READ)))
++      return NULL;
++
++   size = intfstream_get_size(file);
++   if (size > (int64_t)*len && (buf = malloc((size_t)size)))
++      size = intfstream_read(file, buf, size);
++   intfstream_close(file);
++   free(file);
++
++   if (!buf || size <= (int64_t)*len)
++   {
++      free(buf);
++      return NULL;
++   }
++
++   RARCH_LOG("[SRAM] The core's save is %u bytes, the file's %u: its rest is kept.\n",
++         (unsigned)*len, (unsigned)size);
++   memcpy(buf, data, *len);
++   *len = (size_t)size;
++   return buf;
++}
++
++#ifdef HAVE_THREADS
+ /**
+  * autosave_thread:
+  * @data            : pointer to autosave object
+@@ -108,7 +145,12 @@
+       if (differ)
+       {
+          intfstream_t *file = NULL;
++         size_t len         = save->bufsize;
++         void *whole        = NULL;
+ 
++         slock_lock(autosave_state.file_lock);
++         whole = pp_sram_with_rest(save->path, save->type, save->buffer, &len);
++
+          /* Should probably deal with this more elegantly. */
+          if (save->flags & AUTOSAVE_FLAG_COMPRESS_FILES)
+             file = intfstream_open_rzip_file(save->path,
+@@ -119,11 +161,13 @@
+ 
+          if (file)
+          {
+-            intfstream_write(file, save->buffer, save->bufsize);
++            intfstream_write(file, whole ? whole : save->buffer, len);
+             intfstream_flush(file);
+             intfstream_close(file);
+             free(file);
+          }
++         slock_unlock(autosave_state.file_lock);
++         free(whole);
+       }
+ 
+       slock_lock(save->cond_lock);
+@@ -153,6 +197,7 @@
+  * @data            : pointer to buffer
+  * @len             : size of @data buffer
+  * @interval        : interval at which saves should be performed.
++ * @type            : type of memory
+  *
+  * Create and initialize autosave object.
+  *
+@@ -161,7 +206,7 @@
+  **/
+ static autosave_t *autosave_new(const char *path,
+       const void *data, size_t len,
+-      unsigned interval, bool compress)
++      unsigned interval, unsigned type, bool compress)
+ {
+    void       *buf               = NULL;
+    autosave_t *handle            = (autosave_t*)malloc(sizeof(*handle));
+@@ -171,6 +216,7 @@
+    handle->flags                 = 0;
+    handle->bufsize               = len;
+    handle->interval              = interval;
++   handle->type                  = type;
+    if (compress)
+       handle->flags             |= AUTOSAVE_FLAG_COMPRESS_FILES;
+    handle->retro_buffer          = data;
+@@ -230,6 +276,9 @@
+             sizeof(*autosave_state.list))))
+       return false;
+ 
++   /* Never freed: it outlives the threads that take it. */
++   if (!autosave_state.file_lock)
++      autosave_state.file_lock = slock_new();
+    autosave_state.list = list;
+    autosave_state.num  = (unsigned)task_save_files->size;
+ 
+@@ -251,6 +300,7 @@
+             mem_info.data,
+             mem_info.size,
+             autosave_interval,
++            type,
+             compress_files)))
+       {
+          RARCH_WARN("[SRAM] %s\n", msg_hash_to_str(MSG_AUTOSAVE_FAILED));
+@@ -448,6 +498,10 @@
+  */
+ static bool content_save_ram_file(unsigned slot, bool compress)
+ {
++   bool ok;
++   size_t len;
++   const void *data;
++   void *whole;
+    struct ram_type ram;
+    retro_ctx_memory_info_t mem_info;
+ 
+@@ -460,25 +514,29 @@
+          msg_hash_to_str(MSG_TO),
+          ram.path);
+ 
++#ifdef HAVE_THREADS
++   slock_lock(autosave_state.file_lock);
++#endif
++   len   = mem_info.size;
++   whole = pp_sram_with_rest(ram.path, ram.type, mem_info.data, &len);
++   data  = whole ? whole : mem_info.data;
+ #if defined(HAVE_ZLIB)
+    if (compress)
+-   {
+-      if (!rzipstream_write_file(
+-            ram.path, mem_info.data, mem_info.size))
+-         goto fail;
+-   }
++      ok = rzipstream_write_file(ram.path, data, len);
+    else
+ #endif
+-   {
+-      if (!filestream_write_file(
+-            ram.path, mem_info.data, mem_info.size))
+-         goto fail;
+-   }
++      ok = filestream_write_file(ram.path, data, len);
++#ifdef HAVE_THREADS
++   slock_unlock(autosave_state.file_lock);
++#endif
++   if (!ok)
++      goto fail;
+ 
+    RARCH_LOG("[SRAM] %s \"%s\".\n",
+          msg_hash_to_str(MSG_SAVED_SUCCESSFULLY_TO),
+          ram.path);
+ 
++   free(whole);
+    return true;
+ 
+ fail:
+@@ -489,9 +547,9 @@
+    /* In case the file could not be written to,
+     * the fallback function 'dump_to_file_desperate'
+     * will be called. */
+-   if (!dump_to_file_desperate(
+-            mem_info.data, mem_info.size, ram.type))
++   if (!dump_to_file_desperate(data, len, ram.type))
+       RARCH_WARN("[SRAM] Failed. Cannot recover save file.\n");
++   free(whole);
+    return false;
+ }
+ 
