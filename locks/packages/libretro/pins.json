@@ -193,6 +193,26 @@
      "sha256": "719c7d495141acfb3f1a2587ef695ff7c35a5cd2a58564a279e31ce5690e8952",
      "bytes": 20116976
     }
+   },
+   "libretro-arqgba": {
+    "rk3326": {
+     "sha256": "12bc595186d379bc1c5302b0cc4a38232645ffa1d7f46ba5c289c4291346e2f9",
+     "bytes": 1752520
+    },
+    "h700": {
+     "sha256": "5df3d3ba10e30f563c476ea26dc98f893141b48d487f976dae3292f3048fe27c",
+     "bytes": 1752520
+    }
+   },
+   "libretro-arqsnes": {
+    "rk3326": {
+     "sha256": "4a6002ada8b55bb704e0e0ce0bcb441b1585ed80acd7c761c1d1d263db5702c6",
+     "bytes": 3765608
+    },
+    "h700": {
+     "sha256": "755482a708168256981b198e7bc231929955852cd377001e3a04de98fdfee420",
+     "bytes": 3765608
+    }
    }
   },
   "system_files": {

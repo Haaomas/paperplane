@@ -41,7 +41,8 @@ CORES = {"libretro-gpsp": "gpsp_libretro.so", "libretro-gambatte": "gambatte_lib
          "libretro-potator": "potator_libretro.so", "libretro-fbneo": "fbneo_libretro.so",
          "libretro-stella": "stella_libretro.so", "libretro-handy": "handy_libretro.so",
          "libretro-parallel-n64": "parallel_n64_libretro.so", "libretro-flycastvl": "flycastvl_libretro.so",
-         "libretro-ppsspp": "ppsspp_libretro.so"}
+         "libretro-ppsspp": "ppsspp_libretro.so", "libretro-arqgba": "arq_gba_libretro.so",
+         "libretro-arqsnes": "arq_snes_libretro.so"}
 # FinalBurn Neo's and PPSSPP's packages also give files for the image's system folder (packages/libretro/pins.json
 # system_files); standalone PPSSPP is a package of its own (packages/ppsspp-standalone/pins.json).
 PER_CHIP = {"retroarch": ["retroarch"], **{name: [out] for name, out in CORES.items()},

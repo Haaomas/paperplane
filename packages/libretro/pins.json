@@ -423,6 +423,46 @@
      "GLIBCXX": "GLIBCXX_3.4.32"
     }
    }
+  },
+  "libretro-arqgba": {
+   "file": "arq_gba_libretro.so",
+   "rk3326": {
+    "package": "libretro-arqgba",
+    "chip": "rk3326",
+    "output": "arq_gba_libretro.so"
+   },
+   "h700": {
+    "package": "libretro-arqgba",
+    "chip": "h700",
+    "output": "arq_gba_libretro.so",
+    "needed": [
+     "libm.so.6",
+     "libc.so.6"
+    ],
+    "newest_symbols": {
+     "GLIBC": "GLIBC_2.34"
+    }
+   }
+  },
+  "libretro-arqsnes": {
+   "file": "arq_snes_libretro.so",
+   "rk3326": {
+    "package": "libretro-arqsnes",
+    "chip": "rk3326",
+    "output": "arq_snes_libretro.so"
+   },
+   "h700": {
+    "package": "libretro-arqsnes",
+    "chip": "h700",
+    "output": "arq_snes_libretro.so",
+    "needed": [
+     "libm.so.6",
+     "libc.so.6"
+    ],
+    "newest_symbols": {
+     "GLIBC": "GLIBC_2.34"
+    }
+   }
   }
  },
  "system_files": {

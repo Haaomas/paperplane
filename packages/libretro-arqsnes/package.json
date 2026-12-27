@@ -1,0 +1,53 @@
+{
+  "comment": "arqSNES, a libretro core of the custom menu (arq_snes_libretro.so): the pinned upstream source and its Arqulators submodule, built per chip by tools/pkg.py (libretro-arqsnes:rk3326, libretro-arqsnes:h700) into the build cache: build.sh with packages/libretro/core.sh in the glibc SDK, set retroarch, the chip's -mcpu the only difference. SOURCE_DATE_EPOCH: PCSX ReARMed's commit time, the same for every core (it writes __DATE__). Expected outputs: packages/libretro/pins.json and its lock.",
+  "format": 1,
+  "name": "libretro-arqsnes",
+  "version": "1.4",
+  "licence": "GPL-2.0-or-later (LICENSE); parts from ares ISC (LICENSES/ISC-ares.txt)",
+  "sources": [
+    {
+      "name": "arqsnes",
+      "repo": "https://github.com/Arqulation/arqSNES",
+      "commit": "7841ccccd6eba4e5e89150fedd36bdf8511ecbe8",
+      "file": "arqsnes-7841ccccd6eba4e5e89150fedd36bdf8511ecbe8.tar.gz",
+      "url": "https://codeload.github.com/Arqulation/arqSNES/tar.gz/7841ccccd6eba4e5e89150fedd36bdf8511ecbe8",
+      "sha256": "dbc46f2938860de95cfbf6ec90d5557f196858ed9b6c77cde00bee4e379e902c",
+      "licence": "GPL-2.0-or-later (LICENSE); parts from ares ISC (LICENSES/ISC-ares.txt)"
+    },
+    {
+      "name": "arqsnes_arqulators",
+      "repo": "https://github.com/Arqulation/Arqulators",
+      "commit": "eda984bb525cb791580bf13cf6526c7ad73507cc",
+      "file": "arqsnes_arqulators-eda984bb525cb791580bf13cf6526c7ad73507cc.tar.gz",
+      "url": "https://codeload.github.com/Arqulation/Arqulators/tar.gz/eda984bb525cb791580bf13cf6526c7ad73507cc",
+      "sha256": "bc37f4c07564531a529e2d5b9edca850137c41e8048ebc9ba7f59476694ef7b2",
+      "licence": "GPL-2.0-or-later (LICENSE); linked in: SameBoy (MIT), libretro-common (MIT), LZMA SDK (public domain), zlib, miniz (MIT)",
+      "submodule_of": "arqsnes",
+      "path": "arqulators"
+    }
+  ],
+  "build": {
+    "sdk": "glibc",
+    "set": "retroarch",
+    "script": "packages/libretro-arqsnes/build.sh",
+    "inputs": [
+      "packages/libretro/core.sh"
+    ],
+    "env": {
+      "SOURCE_DATE_EPOCH": "1793309867",
+      "TZ": "UTC",
+      "LC_ALL": "C"
+    },
+    "chips": {
+      "rk3326": {
+        "PP_CPU": "-mcpu=cortex-a35"
+      },
+      "h700": {
+        "PP_CPU": "-mcpu=cortex-a53"
+      }
+    },
+    "outputs": [
+      "arq_snes_libretro.so"
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "comment": "arqGBA, a libretro core of the custom menu (arq_gba_libretro.so): the pinned upstream source and its Arqulators submodule, built per chip by tools/pkg.py (libretro-arqgba:rk3326, libretro-arqgba:h700) into the build cache: build.sh with packages/libretro/core.sh in the glibc SDK, set retroarch, the chip's -mcpu the only difference. SOURCE_DATE_EPOCH: PCSX ReARMed's commit time, the same for every core (it writes __DATE__). Expected outputs: packages/libretro/pins.json and its lock.",
+  "format": 1,
+  "name": "libretro-arqgba",
+  "version": "2.6.1",
+  "licence": "GPL-2.0-or-later (LICENSE); parts from mGBA MPL-2.0 (LICENSES/MPL-2.0.txt)",
+  "sources": [
+    {
+      "name": "arqgba",
+      "repo": "https://github.com/Arqulation/arqGBA",
+      "commit": "06ce1ec11cfb9dccd05b7ca287f622b181f3310a",
+      "file": "arqgba-06ce1ec11cfb9dccd05b7ca287f622b181f3310a.tar.gz",
+      "url": "https://codeload.github.com/Arqulation/arqGBA/tar.gz/06ce1ec11cfb9dccd05b7ca287f622b181f3310a",
+      "sha256": "d797cc04ebf56dd084d2c677c024e5088ccf115d99b768a391a1e6699c5e4241",
+      "licence": "GPL-2.0-or-later (LICENSE); parts from mGBA MPL-2.0 (LICENSES/MPL-2.0.txt)"
+    },
+    {
+      "name": "arqgba_arqulators",
+      "repo": "https://github.com/Arqulation/Arqulators",
+      "commit": "ff0bf482daabb1fe4439c324e0b5d67ee6b1a89b",
+      "file": "arqgba_arqulators-ff0bf482daabb1fe4439c324e0b5d67ee6b1a89b.tar.gz",
+      "url": "https://codeload.github.com/Arqulation/Arqulators/tar.gz/ff0bf482daabb1fe4439c324e0b5d67ee6b1a89b",
+      "sha256": "79b69d4417fbae7820d0676e3077c7e04762457db52f2001f83ef16363930127",
+      "licence": "GPL-2.0-or-later (LICENSE); linked in: SameBoy (MIT), libretro-common (MIT), LZMA SDK (public domain), zlib",
+      "submodule_of": "arqgba",
+      "path": "arqulators"
+    }
+  ],
+  "build": {
+    "sdk": "glibc",
+    "set": "retroarch",
+    "script": "packages/libretro-arqgba/build.sh",
+    "inputs": [
+      "packages/libretro/core.sh"
+    ],
+    "env": {
+      "SOURCE_DATE_EPOCH": "1793309867",
+      "TZ": "UTC",
+      "LC_ALL": "C"
+    },
+    "chips": {
+      "rk3326": {
+        "PP_CPU": "-mcpu=cortex-a35"
+      },
+      "h700": {
+        "PP_CPU": "-mcpu=cortex-a53"
+      }
+    },
+    "outputs": [
+      "arq_gba_libretro.so"
+    ]
+  }
+}

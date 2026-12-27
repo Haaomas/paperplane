@@ -992,6 +992,98 @@
   },
   {
    "section": "RetroArch and cores",
+   "name": "arqGBA",
+   "version": null,
+   "licence": "GPL-2.0-or-later, with MPL-2.0 and MIT parts",
+   "url": "https://github.com/Arqulation/arqGBA",
+   "where": "/frontend/paperplane/cores",
+   "texts": [
+    {
+     "archive": "arqgba-06ce1ec11cfb9dccd05b7ca287f622b181f3310a.tar.gz",
+     "archive_sha256": "d797cc04ebf56dd084d2c677c024e5088ccf115d99b768a391a1e6699c5e4241",
+     "path": "arqGBA-06ce1ec11cfb9dccd05b7ca287f622b181f3310a/LICENSE"
+    },
+    {
+     "archive": "arqgba-06ce1ec11cfb9dccd05b7ca287f622b181f3310a.tar.gz",
+     "archive_sha256": "d797cc04ebf56dd084d2c677c024e5088ccf115d99b768a391a1e6699c5e4241",
+     "path": "arqGBA-06ce1ec11cfb9dccd05b7ca287f622b181f3310a/LICENSES/MPL-2.0.txt"
+    },
+    {
+     "archive": "arqgba-06ce1ec11cfb9dccd05b7ca287f622b181f3310a.tar.gz",
+     "archive_sha256": "d797cc04ebf56dd084d2c677c024e5088ccf115d99b768a391a1e6699c5e4241",
+     "path": "arqGBA-06ce1ec11cfb9dccd05b7ca287f622b181f3310a/libretro/megaduck/LICENSE"
+    },
+    {
+     "archive": "arqgba_arqulators-ff0bf482daabb1fe4439c324e0b5d67ee6b1a89b.tar.gz",
+     "archive_sha256": "79b69d4417fbae7820d0676e3077c7e04762457db52f2001f83ef16363930127",
+     "path": "Arqulators-ff0bf482daabb1fe4439c324e0b5d67ee6b1a89b/LICENSES/SameBoy.txt"
+    },
+    {
+     "archive": "arqgba_arqulators-ff0bf482daabb1fe4439c324e0b5d67ee6b1a89b.tar.gz",
+     "archive_sha256": "79b69d4417fbae7820d0676e3077c7e04762457db52f2001f83ef16363930127",
+     "path": "Arqulators-ff0bf482daabb1fe4439c324e0b5d67ee6b1a89b/deps/libretro-common/file/archive_file.c",
+     "lines": [
+      1,
+      21
+     ]
+    },
+    {
+     "archive": "arqgba_arqulators-ff0bf482daabb1fe4439c324e0b5d67ee6b1a89b.tar.gz",
+     "archive_sha256": "79b69d4417fbae7820d0676e3077c7e04762457db52f2001f83ef16363930127",
+     "path": "Arqulators-ff0bf482daabb1fe4439c324e0b5d67ee6b1a89b/deps/zlib/LICENSE"
+    }
+   ]
+  },
+  {
+   "section": "RetroArch and cores",
+   "name": "arqSNES",
+   "version": null,
+   "licence": "GPL-2.0-or-later, with ISC and MIT parts",
+   "url": "https://github.com/Arqulation/arqSNES",
+   "where": "/frontend/paperplane/cores",
+   "texts": [
+    {
+     "archive": "arqsnes-7841ccccd6eba4e5e89150fedd36bdf8511ecbe8.tar.gz",
+     "archive_sha256": "dbc46f2938860de95cfbf6ec90d5557f196858ed9b6c77cde00bee4e379e902c",
+     "path": "arqSNES-7841ccccd6eba4e5e89150fedd36bdf8511ecbe8/LICENSE"
+    },
+    {
+     "archive": "arqsnes-7841ccccd6eba4e5e89150fedd36bdf8511ecbe8.tar.gz",
+     "archive_sha256": "dbc46f2938860de95cfbf6ec90d5557f196858ed9b6c77cde00bee4e379e902c",
+     "path": "arqSNES-7841ccccd6eba4e5e89150fedd36bdf8511ecbe8/LICENSES/ISC-ares.txt"
+    },
+    {
+     "archive": "arqsnes_arqulators-eda984bb525cb791580bf13cf6526c7ad73507cc.tar.gz",
+     "archive_sha256": "bc37f4c07564531a529e2d5b9edca850137c41e8048ebc9ba7f59476694ef7b2",
+     "path": "Arqulators-eda984bb525cb791580bf13cf6526c7ad73507cc/LICENSES/SameBoy.txt"
+    },
+    {
+     "archive": "arqsnes_arqulators-eda984bb525cb791580bf13cf6526c7ad73507cc.tar.gz",
+     "archive_sha256": "bc37f4c07564531a529e2d5b9edca850137c41e8048ebc9ba7f59476694ef7b2",
+     "path": "Arqulators-eda984bb525cb791580bf13cf6526c7ad73507cc/deps/libretro-common/file/archive_file.c",
+     "lines": [
+      1,
+      21
+     ]
+    },
+    {
+     "archive": "arqsnes_arqulators-eda984bb525cb791580bf13cf6526c7ad73507cc.tar.gz",
+     "archive_sha256": "bc37f4c07564531a529e2d5b9edca850137c41e8048ebc9ba7f59476694ef7b2",
+     "path": "Arqulators-eda984bb525cb791580bf13cf6526c7ad73507cc/deps/zlib/LICENSE"
+    },
+    {
+     "archive": "arqsnes_arqulators-eda984bb525cb791580bf13cf6526c7ad73507cc.tar.gz",
+     "archive_sha256": "bc37f4c07564531a529e2d5b9edca850137c41e8048ebc9ba7f59476694ef7b2",
+     "path": "Arqulators-eda984bb525cb791580bf13cf6526c7ad73507cc/deps/libchdr/deps/miniz-3.1.1/miniz.c",
+     "lines": [
+      2,
+      26
+     ]
+    }
+   ]
+  },
+  {
+   "section": "RetroArch and cores",
    "name": "PPSSPP",
    "version": "ad7d2994573f",
    "licence": "GPL-3.0-or-later as built (GPL-2.0-or-later with GPL-3.0-or-later parts)",
