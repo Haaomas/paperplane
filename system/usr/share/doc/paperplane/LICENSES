@@ -12243,6 +12243,15 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
  **************************************************************************/
 
 -------------------------------------------------------------------------------
+Supafaust
+Licence: GPL-2.0-or-later
+Source: https://github.com/libretro/supafaust
+On the card: /frontend/paperplane/cores
+-------------------------------------------------------------------------------
+
+[COPYING] The same text as [GPL-2.0-only.txt] of [PaperPlane], above.
+
+-------------------------------------------------------------------------------
 PPSSPP ad7d2994573f
 Licence: GPL-3.0-or-later as built (GPL-2.0-or-later with GPL-3.0-or-later parts)
 Source: https://github.com/hrydgard/ppsspp

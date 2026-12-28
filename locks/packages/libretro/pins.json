@@ -196,22 +196,32 @@
    },
    "libretro-arqgba": {
     "rk3326": {
-     "sha256": "12bc595186d379bc1c5302b0cc4a38232645ffa1d7f46ba5c289c4291346e2f9",
+     "sha256": "0824d4d527dcfa3414c08c2295957bd7175ba1574af445bac3eb943cffbb5793",
      "bytes": 1752520
     },
     "h700": {
-     "sha256": "5df3d3ba10e30f563c476ea26dc98f893141b48d487f976dae3292f3048fe27c",
+     "sha256": "6a7620ae3c12e1659c98e7fe74b4f18f85b14a3efbeef5c1e8a7932834bdd913",
      "bytes": 1752520
     }
    },
    "libretro-arqsnes": {
     "rk3326": {
-     "sha256": "4a6002ada8b55bb704e0e0ce0bcb441b1585ed80acd7c761c1d1d263db5702c6",
+     "sha256": "3ec17872b2004102b410967b1e31aab9102792cd92f3fd57c87e6c46165d1418",
      "bytes": 3765608
     },
     "h700": {
-     "sha256": "755482a708168256981b198e7bc231929955852cd377001e3a04de98fdfee420",
+     "sha256": "e05d9f5bbbbe2cb129d82934a108f7b39b6ed79435da0a5ff31e188ef054390f",
      "bytes": 3765608
+    }
+   },
+   "libretro-supafaust": {
+    "rk3326": {
+     "sha256": "f20425299a1f25a59572647d17dc93e83ac24f92daf7caa83ed4b64fecd4f7e6",
+     "bytes": 1117744
+    },
+    "h700": {
+     "sha256": "65c7d397fe3e9ea56ea13bd0a05954bf713cf48d14f891d7b71d758114fac8ee",
+     "bytes": 1117744
     }
    }
   },

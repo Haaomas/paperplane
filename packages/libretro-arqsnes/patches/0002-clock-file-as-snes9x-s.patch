@@ -1,0 +1,163 @@
+Origin: ours (PaperPlane).
+A game with a clock (S-RTC, or the SPC7110 with the RTC-4513) keeps its time in a .rtc file, which Snes9x writes under
+the same name in another layout. With the same layout the time carries over between the two cores.
+
+--- a/libretro/libretro.c
++++ b/libretro/libretro.c
+@@ -629,8 +629,8 @@ static bool hasExtension(const char* path, const char* extension) {
+ 
+ // The cartridge's clock as the frontend keeps it. What the frontend gives back after loading the game
+ // is applied before the first frame; until then it holds the clock as the game started.
+-static u8 rtcMemory[16];
+-static u8 rtcStart[16];
++static u8 rtcMemory[RTC_FILE];
++static u8 rtcStart[RTC_FILE];
+ static bool rtcApplied;
+ 
+ // The joypad's buttons are numbered as the pad's shift register sends them. Players are numbered
+--- a/src/chips/rtc.c
++++ b/src/chips/rtc.c
+@@ -480,47 +480,33 @@ static void epsonSetTime(const struct tm* t) {
+ 	E.resync = 1;
+ }
+ 
++// Snes9x's hours are always 0 to 23, and its digits have no flags above them.
+ static void epsonFromBytes(const u8* data) {
+-	E.secondlo = data[0] & 15;
+-	E.secondhi = data[0] >> 4 & 7;
+-	E.batteryfailure = data[0] >> 7;
+-	E.minutelo = data[1] & 15;
+-	E.minutehi = data[1] >> 4 & 7;
+-	E.resync = data[1] >> 7;
+-	E.hourlo = data[2] & 15;
+-	E.hourhi = data[2] >> 4 & 3;
+-	E.meridian = data[2] >> 6 & 1;
+-	E.daylo = data[3] & 15;
+-	E.dayhi = data[3] >> 4 & 3;
+-	E.dayram = data[3] >> 6 & 1;
+-	E.monthlo = data[4] & 15;
+-	E.monthhi = data[4] >> 4 & 1;
+-	E.monthram = data[4] >> 5 & 3;
+-	E.yearlo = data[5] & 15;
+-	E.yearhi = data[5] >> 4;
+-	E.weekday = data[6] & 7;
+-	E.hold = data[6] >> 4 & 1;
+-	E.calendar = data[6] >> 5 & 1;
+-	E.irqflag = data[6] >> 6 & 1;
+-	E.roundseconds = data[6] >> 7;
+-	E.irqmask = data[7] & 1;
+-	E.irqduty = data[7] >> 1 & 1;
+-	E.irqperiod = data[7] >> 2 & 3;
+-	E.pause = data[7] >> 4 & 1;
+-	E.stop = data[7] >> 5 & 1;
+-	E.atime = data[7] >> 6 & 1;
+-	E.test = data[7] >> 7;
++	for (u32 n = 16; n--;) {
++		epsonWrite4(n, data[n]);
++	}
++	if (!E.atime) {
++		u32 hour = data[4] + data[5] * 10;
++		E.meridian = hour >= 12;
++		hour = hour % 12 ? hour % 12 : 12;
++		E.hourlo = hour % 10;
++		E.hourhi = hour / 10;
++	}
+ }
+ 
+ static void epsonToBytes(u8* data) {
+-	data[0] = E.secondlo | E.secondhi << 4 | E.batteryfailure << 7;
+-	data[1] = E.minutelo | E.minutehi << 4 | E.resync << 7;
+-	data[2] = E.hourlo | E.hourhi << 4 | E.meridian << 6 | E.resync << 7;
+-	data[3] = E.daylo | E.dayhi << 4 | E.dayram << 6 | E.resync << 7;
+-	data[4] = E.monthlo | E.monthhi << 4 | E.monthram << 5 | E.resync << 7;
+-	data[5] = E.yearlo | E.yearhi << 4;
+-	data[6] = E.weekday | E.resync << 3 | E.hold << 4 | E.calendar << 5 | E.irqflag << 6 | E.roundseconds << 7;
+-	data[7] = E.irqmask | E.irqduty << 1 | E.irqperiod << 2 | E.pause << 4 | E.stop << 5 | E.atime << 6 | E.test << 7;
++	static const u8 digit[13] = { 15, 7, 15, 7, 15, 3, 15, 3, 15, 1, 15, 15, 7 };
++	for (u32 n = 0; n < 13; ++n) {
++		data[n] = epsonRead4(n) & digit[n];
++	}
++	if (!E.atime) {
++		u32 hour = (E.hourlo + E.hourhi * 10) % 12 + E.meridian * 12;
++		data[4] = hour % 10;
++		data[5] = hour / 10;
++	}
++	data[13] = E.hold | E.calendar << 1 | E.roundseconds << 3;
++	data[14] = epsonRead4(14);
++	data[15] = epsonRead4(15);
+ }
+ 
+ // --- Sharp S-RTC ---
+@@ -739,39 +725,38 @@ bool rtcPresent(void) {
+ 	return cart.epsonRtc || cart.sharpRtc;
+ }
+ 
+-void rtcSave(u8 data[16], s64 now) {
+-	memset(data, 0, 16);
++void rtcSave(u8 data[RTC_FILE], s64 now) {
++	memset(data, 0, RTC_FILE);
+ 	if (cart.epsonRtc) {
+ 		epsonToBytes(data);
+ 	} else if (cart.sharpRtc) {
+-		for (u32 n = 0; n < 8; ++n) {
+-			data[n] = sharpRead4(n * 2) | sharpRead4(n * 2 + 1) << 4;
++		for (u32 n = 0; n < 13; ++n) {
++			data[n] = sharpRead4(n);
+ 		}
+ 	}
+-	for (u32 n = 0; n < 8; ++n) {
+-		data[8 + n] = (u64) now >> (n * 8);
++	for (u32 n = 0; n < 4; ++n) {
++		data[16 + n] = (u64) now >> (n * 8);
+ 	}
+ }
+ 
+ // A clock saved with no time, or with all bits set, takes the host's time.
+-void rtcLoad(const u8 data[16], s64 now) {
++void rtcLoad(const u8 data[RTC_FILE], s64 now) {
+ 	if (!rtcPresent()) {
+ 		return;
+ 	}
+ 	if (cart.epsonRtc) {
+ 		epsonFromBytes(data);
+ 	} else {
+-		for (u32 n = 0; n < 8; ++n) {
+-			sharpWrite4(n * 2, data[n]);
+-			sharpWrite4(n * 2 + 1, data[n] >> 4);
++		for (u32 n = 0; n < 13; ++n) {
++			sharpWrite4(n, data[n]);
+ 		}
+ 	}
+ 
+-	u64 saved = 0;
+-	for (u32 n = 0; n < 8; ++n) {
+-		saved |= (u64) data[8 + n] << (n * 8);
++	u32 saved = 0;
++	for (u32 n = 0; n < 4; ++n) {
++		saved |= (u32) data[16 + n] << (n * 8);
+ 	}
+-	if (saved == 0 || saved == ~0ull) {
++	if (saved == 0 || saved == ~0u) {
+ 		time_t host = (time_t) now;
+ 		struct tm* t = localtime(&host);
+ 		if (t) {
+--- a/src/snes.h
++++ b/src/snes.h
+@@ -1425,11 +1425,13 @@ void sharpRtcRun(void);
+ u8 sharpRtcRead(u32 address, u8 data);
+ void sharpRtcWrite(u32 address, u8 data);
+ 
+-// A clock's time as the frontend keeps it while the game is off: 8 bytes of the clock, then the host's
+-// time when they were saved (seconds since 1970). Loading moves the clock on by the time since then.
++// A clock's time as the frontend keeps it while the game is off, laid out as Snes9x's file: a byte for each
++// of the chip's 4-bit registers, then the host's time when they were saved (seconds since 1970). Loading
++// moves the clock on by the time since then.
++enum { RTC_FILE = 20 };
+ bool rtcPresent(void);
+-void rtcSave(u8 data[16], s64 now);
+-void rtcLoad(const u8 data[16], s64 now);
++void rtcSave(u8 data[RTC_FILE], s64 now);
++void rtcLoad(const u8 data[RTC_FILE], s64 now);
+ 
+ // --- ST018 (ARM6) ---
+ 

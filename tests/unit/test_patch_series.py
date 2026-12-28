@@ -33,9 +33,12 @@ SERIES = (
     ("packages/sdl2/patches", "packages/sdl2/package.json", 1, 999),
     ("packages/mesa/patches", "packages/mesa/package.json", 1, 999),
     ("packages/retroarch/patches", "packages/retroarch/package.json", 1, 999),
+    ("packages/libretro-arqgba/patches", "packages/libretro-arqgba/package.json", 1, 999),
+    ("packages/libretro-arqsnes/patches", "packages/libretro-arqsnes/package.json", 1, 999),
     ("packages/libretro-flycastvl/patches", "packages/libretro-flycastvl/package.json", 1, 999),
     ("packages/libretro-ppsspp/patches", "packages/libretro-ppsspp/package.json", 1, 999),
     ("packages/libretro-stella/patches", "packages/libretro-stella/package.json", 1, 999),
+    ("packages/libretro-supafaust/patches", "packages/libretro-supafaust/package.json", 1, 999),
     ("packages/dosfstools/patches", "packages/dosfstools/package.json", 1, 999),
     ("packages/ppsspp-standalone/patches", "packages/ppsspp-standalone/package.json", 1, 999),
 )

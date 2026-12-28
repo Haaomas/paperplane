@@ -26,12 +26,31 @@
       "path": "arqulators"
     }
   ],
+  "patches": [
+    {
+      "file": "0001-l2-and-r2-do-not-fast-forward.patch",
+      "fuzz": 0,
+      "origin": {
+        "by": "ours"
+      },
+      "what": "libretro/libretro.c: L2 and R2 no longer fast-forward; L2 stays fine aim with a light gun or a mouse"
+    },
+    {
+      "file": "0002-clock-file-as-snes9x-s.patch",
+      "fuzz": 0,
+      "origin": {
+        "by": "ours"
+      },
+      "what": "src/chips/rtc.c: the .rtc file of a game with a clock has Snes9x's layout, so the time carries over between the two"
+    }
+  ],
   "build": {
     "sdk": "glibc",
     "set": "retroarch",
     "script": "packages/libretro-arqsnes/build.sh",
     "inputs": [
-      "packages/libretro/core.sh"
+      "packages/libretro/core.sh",
+      "packages/libretro-arqsnes/patches"
     ],
     "env": {
       "SOURCE_DATE_EPOCH": "1793309867",

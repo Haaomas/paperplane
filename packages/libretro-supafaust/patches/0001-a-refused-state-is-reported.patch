@@ -1,0 +1,32 @@
+Origin: ours (PaperPlane).
+A state of another core or of another build was refused in silence: the frontend was told it had loaded.
+
+--- a/libretro.cpp
++++ b/libretro.cpp
+@@ -490,7 +490,15 @@ RETRO_API bool retro_serialize(void* data, size_t size)
+ RETRO_API bool retro_unserialize(const void* data, size_t size)
+ {
+  ExtMemStream ssms(data, size);
+- MDFNSS_LoadSM(&ssms, true);
++ try
++ {
++  MDFNSS_LoadSM(&ssms, true);
++ }
++ catch(std::exception& e)
++ {
++  MDFND_OutputNotice(MDFN_NOTICE_ERROR, e.what());
++  return false;
++ }
+  return true;
+ }
+ 
+--- a/mednafen/state.cpp
++++ b/mednafen/state.cpp
+@@ -570,6 +570,7 @@ void MDFNSS_LoadSM(Stream *st, bool data_only, const int fuzz)
+ 	{
+ 	 StateMem sm(st);
+ 	 MDFN_StateAction(&sm, MEDNAFEN_VERSION_NUMERIC, true);
++	 sm.ThrowDeferred();
+ 	}
+ 	else
+ 	{

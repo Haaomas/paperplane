@@ -5,6 +5,12 @@
 unpack arqsnes 'arqsnes-*.tar.gz'
 sub arqsnes 'arqsnes_arqulators-*.tar.gz' arqulators
 cd /build/arqsnes
+for p in /in/packages/libretro-arqsnes/patches/[0-9][0-9][0-9][0-9]-*.patch; do
+  patch -p1 < "$p" >> /out/arqsnes-patch.log 2>&1 \
+    || { cat /out/arqsnes-patch.log; echo "FAILED arqsnes: patch"; exit 1; }
+done
+if grep -qiE 'fuzz|offset|reject|fail' /out/arqsnes-patch.log; then
+  cat /out/arqsnes-patch.log; echo "FAILED arqsnes: patch"; exit 1; fi
 # The software renderer only. The upstream zlib, static: the SDK has no zlib to build against.
 run arqsnes sh -c "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DARQ_SNES_GPU=OFF -DARQULATORS_STATIC_ZLIB=ON \
     -DCMAKE_C_FLAGS='$CPU' -DCMAKE_CXX_FLAGS='$CPU' && make -C build -j$J VERBOSE=1 arq_snes_libretro"

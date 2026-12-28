@@ -26,12 +26,23 @@
       "path": "arqulators"
     }
   ],
+  "patches": [
+    {
+      "file": "0001-l2-r2-and-l3-off-by-default.patch",
+      "fuzz": 0,
+      "origin": {
+        "by": "ours"
+      },
+      "what": "libretro/options.c: the options for L2/R2 and L3 default to off; both fast-forwarded"
+    }
+  ],
   "build": {
     "sdk": "glibc",
     "set": "retroarch",
     "script": "packages/libretro-arqgba/build.sh",
     "inputs": [
-      "packages/libretro/core.sh"
+      "packages/libretro/core.sh",
+      "packages/libretro-arqgba/patches"
     ],
     "env": {
       "SOURCE_DATE_EPOCH": "1793309867",

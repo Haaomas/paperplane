@@ -1,0 +1,84 @@
+Origin: ours (PaperPlane).
+Fast-forward has its hotkey in the menu, and the core has no option to turn its own off. L2 still aims finer with a
+light gun or a mouse.
+
+--- a/libretro/libretro.c
++++ b/libretro/libretro.c
+@@ -734,8 +734,7 @@ void inputPollGun(int gun, int* x, int* y, u8* buttons) {
+ 	*buttons = gunButtons[gun];
+ }
+ 
+-// Netplay, once it has saved or loaded a state of this game: then L2 and R2 don't fast-forward, as the
+-// other players would have to wait.
++// Netplay, once it has saved or loaded a state of this game.
+ static bool netplaySeen;
+ 
+ static void checkNetplay(void) {
+@@ -743,16 +742,6 @@ static void checkNetplay(void) {
+ 	netplaySeen |= environment(RETRO_ENVIRONMENT_GET_SAVESTATE_CONTEXT, &context) && context == RETRO_SAVESTATE_CONTEXT_ROLLBACK_NETPLAY;
+ }
+ 
+-// R2 held on the first pad fast-forwards at the frontend's top speed, outside netplay, and L2 too
+-// unless it aims.
+-static bool fastForwardHeld;
+-
+-static void setFastForward(bool on) {
+-	fastForwardHeld = on;
+-	struct retro_fastforwarding_override override = { .ratio = -1.0f, .fastforward = on, .notification = true, .inhibit_toggle = on };
+-	environment(RETRO_ENVIRONMENT_SET_FASTFORWARDING_OVERRIDE, &override);
+-}
+-
+ static u16 turboButtons;
+ static u32 turboPeriod = 4, turboPeriodLR = 4;
+ static bool turboStick = true;
+@@ -1050,7 +1039,7 @@ static void moveMouse(int port) {
+ 	mouseRight[port] = right;
+ }
+ 
+-// A gun or a mouse is plugged in: then L2 aims finer, and only R2 fast-forwards.
++// A gun or a mouse is plugged in: then L2 aims finer.
+ static bool aiming(void) {
+ 	return inputGuns || inputDevice[0] == DEVICE_MOUSE || inputDevice[1] == DEVICE_MOUSE;
+ }
+@@ -1072,10 +1061,6 @@ static u16 turboHeld(unsigned player) {
+ static void readPads(void) {
+ 	inputPollFrontend();
+ 	numberPlayers();
+-	bool fastForward = !netplaySeen && (padHeld(0, RETRO_DEVICE_ID_JOYPAD_R2) || (!aiming() && padHeld(0, RETRO_DEVICE_ID_JOYPAD_L2)));
+-	if (fastForward != fastForwardHeld) {
+-		setFastForward(fastForward);
+-	}
+ 	for (unsigned player = 0; player < PLAYERS; ++player) {
+ 		u16 buttons = 0;
+ 		if (bitmasks) {
+@@ -1721,7 +1706,7 @@ void retro_get_system_av_info(struct retro_system_av_info* info) {
+ 	info->timing.sample_rate = sys.apuFrequency / 768.0;
+ }
+ 
+-// The pads' buttons, and L2 as fast-forward or, with a gun or a mouse plugged in, fine aim.
++// The pads' buttons, and L2 as fine aim with a gun or a mouse plugged in.
+ static void giveDescriptors(void) {
+ 	static const struct {
+ 		unsigned id;
+@@ -1742,9 +1727,8 @@ static void giveDescriptors(void) {
+ 		for (unsigned i = 0; i < sizeof(buttons) / sizeof(*buttons); ++i) {
+ 			ADD(port, RETRO_DEVICE_JOYPAD, 0, buttons[i].id, buttons[i].name);
+ 		}
+-		if (port == 0) {
+-			ADD(0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_L2, aimed ? "Fine Aim" : "Fast-Forward");
+-			ADD(0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_R2, "Fast-Forward");
++		if (port == 0 && aimed) {
++			ADD(0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_L2, "Fine Aim");
+ 		}
+ 		if (leftStickDpad) {
+ 			ADD(port, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_X, "D-Pad Left / D-Pad Right");
+@@ -2557,9 +2541,6 @@ bool retro_load_game_special(unsigned type, const struct retro_game_info* info,
+ }
+ 
+ void retro_unload_game(void) {
+-	if (fastForwardHeld) {
+-		setFastForward(false);
+-	}
+ 	useSensor(SENSOR_OFF);
+ 	if (inputRumbleOn) {
+ 		inputRumble(0, 0, 0);
