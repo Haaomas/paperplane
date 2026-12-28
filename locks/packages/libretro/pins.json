@@ -216,11 +216,11 @@
    },
    "libretro-supafaust": {
     "rk3326": {
-     "sha256": "f20425299a1f25a59572647d17dc93e83ac24f92daf7caa83ed4b64fecd4f7e6",
+     "sha256": "d35b99858fc8822a19273c3c6fefac71bf65ffc6a2c79088c633bc73eab72fca",
      "bytes": 1117744
     },
     "h700": {
-     "sha256": "65c7d397fe3e9ea56ea13bd0a05954bf713cf48d14f891d7b71d758114fac8ee",
+     "sha256": "442d6582ced64dfe6ca72ea08ff53545aa08e31c00ed1307d36d65ac46191eac",
      "bytes": 1117744
     }
    }

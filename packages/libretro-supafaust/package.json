@@ -21,6 +21,14 @@
         "by": "ours"
       },
       "what": "libretro.cpp, mednafen/state.cpp: loading a state that does not fit reports a failure"
+    },
+    {
+      "file": "0002-the-console-s-ram-for-the-frontend.patch",
+      "fuzz": 0,
+      "origin": {
+        "by": "ours"
+      },
+      "what": "libretro.cpp, mednafen/snes_faust/snes.cpp: the console's RAM as RETRO_MEMORY_SYSTEM_RAM, which RetroAchievements reads"
     }
   ],
   "build": {
