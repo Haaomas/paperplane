@@ -1,0 +1,39 @@
+Origin: ours (PaperPlane).
+From: PaperPlane
+Subject: [PATCH] sunxi: H616: release the DRAM pad hold before DRAM init
+
+System suspend holds the DRAM pads by clearing bit 0 of RTC register
+0x1f4, and only its resume path sets the bit again. The RTC domain keeps
+its registers across a reset, so a board reset while suspended comes up
+with the pads still held and cannot start again until the battery is
+disconnected.
+
+SPL sets the bit before it detects the DRAM. The write changes nothing
+when the pads are not held.
+
+---
+--- a/arch/arm/mach-sunxi/dram_sun50i_h616.c
++++ b/arch/arm/mach-sunxi/dram_sun50i_h616.c
+@@ -23,6 +23,9 @@
+ #include <linux/bitops.h>
+ #include <linux/build_bug.h>
+ #include <linux/delay.h>
++
++#define RTC_DRAM_PAD_HOLD	0x1f4
++#define RTC_DRAM_PAD_RELEASE	BIT(0)
+ 
+ enum {
+ 	MBUS_QOS_LOWEST = 0,
+@@ -1392,6 +1395,12 @@
+ 		p = &para_lpddr3;
+ #endif
+ 
++	/*
++	 * A reset during system suspend leaves the DRAM pads held, and the
++	 * RTC domain keeps the hold across the reset.
++	 */
++	setbits_le32(SUNXI_RTC_BASE + RTC_DRAM_PAD_HOLD, RTC_DRAM_PAD_RELEASE);
++
+ 	setbits_le32(prcm + CCU_PRCM_RES_CAL_CTRL, BIT(8));
+ 	clrbits_le32(prcm + CCU_PRCM_OHMS240, 0x3f);
+ 

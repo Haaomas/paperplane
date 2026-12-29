@@ -1,5 +1,5 @@
 {
-  "comment": "The H700 boot loader (u-boot-sunxi-with-spl.bin: SPL, BL31 with the suspend stubs, U-Boot proper), built by tools/build_loader_h700.sh with ROCKNIX's recipe; m3h is every H700 device's loader.",
+  "comment": "The H700 boot loader (u-boot-sunxi-with-spl.bin: SPL, BL31 with the suspend stubs, U-Boot proper), built by tools/build_loader_h700.sh with ROCKNIX's recipe; m3i is every H700 device's loader.",
   "format": 1,
   "sources": {
     "u-boot": "packages/u-boot-sunxi/package.json",
@@ -120,6 +120,13 @@
       "origin": {
         "by": "ours"
       }
+    },
+    {
+      "file": "2016-h616-dram-pad-hold-released-before-dram-init.patch",
+      "fuzz": 0,
+      "origin": {
+        "by": "ours"
+      }
     }
   ],
   "fragment": "chips/h700/loader/u-boot.fragment",
@@ -128,7 +135,7 @@
   ],
   "fit_align": "0x200",
   "loaders": {
-    "m3h": {
+    "m3i": {
       "defconfig": "anbernic_rg35xx_h700_lpddr4_defconfig",
       "pins": "chips/h700/loader/pins.json"
     }

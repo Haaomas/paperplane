@@ -2,7 +2,7 @@
   "format": 2,
   "default": {
     "loader": {
-      "variant": "m3h"
+      "variant": "m3i"
     },
     "kernel": {
       "name": "h1",

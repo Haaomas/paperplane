@@ -1,7 +1,7 @@
 {
   "note": "The H700 boot loader's outputs, as built, read by image/boot/extlinux.py; the recipe is chips/h700/loader/loader.json.",
   "outputs": {
-    "m3h": {
+    "m3i": {
       "u-boot-sunxi-with-spl.bin": {},
       ".config": {},
       "bl31.bin": {},
@@ -18,6 +18,6 @@
       "built_twice_identical": true,
       "tf_a_extra": "LOG_LEVEL=10"
     },
-    "note": "m3h: one SPL for LPDDR3 and LPDDR4, the panel revision read for extlinux's FDT path (patch 2014) and the system partition chosen from the card's boot control record (patch 2015, ppslot); U-Boot proper leaves the AXP717's rails as SPL set them."
+    "note": "m3i: one SPL for LPDDR3 and LPDDR4, the panel revision read for extlinux's FDT path (patch 2014) and the system partition chosen from the card's boot control record (patch 2015, ppslot); U-Boot proper leaves the AXP717's rails as SPL set them."
   }
 }

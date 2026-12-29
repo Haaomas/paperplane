@@ -1,4 +1,4 @@
-# U-Boot's options for the H700 loader m3h (chips/h700/loader/loader.json), merged into ROCKNIX's LPDDR4 defconfig
+# U-Boot's options for the H700 loader m3i (chips/h700/loader/loader.json), merged into ROCKNIX's LPDDR4 defconfig
 # by tools/build_loader_h700.sh: every line must reach the final .config.
 
 # Boot-stage records in SPL and U-Boot proper, stashed for Linux (patches 2001, 2002): the marks the records keep.
