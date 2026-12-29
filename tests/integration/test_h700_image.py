@@ -216,7 +216,10 @@ def loader_config(command: str = None, **options) -> bytes:
     return "".join(f"{k}={v}\n" for k, v in values.items() if v is not None).encode()
 
 
-def fake_bare_loader(size: int = 100001, spl_length: int = 8192, checksum_ok: bool = True,
+LOADER_SPL = 8192   # the stand-in loader's first stage
+
+
+def fake_bare_loader(size: int = 100001, spl_length: int = LOADER_SPL, checksum_ok: bool = True,
                      branch: int = 0xEA000016) -> bytes:
     """A u-boot-sunxi-with-spl.bin stand-in: an eGON header as U-Boot's mkimage writes it (tools/
     sunxi_egon.c: branch, magic, checksum over the SPL with the stamp value in its place, length),
@@ -630,6 +633,26 @@ class BuiltImage(unittest.TestCase):
         self.assertEqual(hashlib.sha256(self.root_file("/usr/sbin/ppbootctl")).hexdigest(), pin["sha256"])
         self.assertEqual(self.fs.inode(self.tree["/usr/sbin/ppbootctl"])["mode"] & 0o777, 0o755)
         self.assertEqual(self.manifest["boot_control"]["sha256"], pin["sha256"])
+
+    def test_the_loader_upgrade_on_every_root(self):
+        """pploader from the build cache, the image's own loader's first stage and the loaders it may replace."""
+        pin = h700.load_pins()["loader_upgrade"]["binaries"]["pploader"]
+        self.assertEqual((pin["package"], pin["output"]), ("pploader", "pploader"))
+        self.assertEqual(hashlib.sha256(self.root_file("/usr/sbin/pploader")).hexdigest(), pin["sha256"])
+        self.assertEqual(self.fs.inode(self.tree["/usr/sbin/pploader"])["mode"] & 0o777, 0o755)
+        loader, old = self.dflt.loader_bytes, self.dflt.old_loader
+        stage = self.root_file("/usr/share/paperplane/loader/first-stage.bin")
+        self.assertEqual(stage, self.image[8192:8192 + LOADER_SPL])
+        conf = self.root_file("/usr/share/paperplane/loader/upgrade.conf")
+        sha = lambda data: hashlib.sha256(data).hexdigest()
+        self.assertEqual([line for line in conf.decode().splitlines() if not line.startswith("#")],
+                         [f"bytes={len(loader)}", f"to={sha(loader)}", f"from={sha(old)}"])
+        self.assertEqual(sha(stage + old[LOADER_SPL:]), sha(loader))
+        upgrade = self.manifest["loader"]["upgrade"]
+        self.assertEqual((upgrade["tool"], upgrade["sha256"], upgrade["from"]), ("/usr/sbin/pploader", pin["sha256"], ["old"]))
+        self.assertEqual({path: item["sha256"] for path, item in upgrade["files"].items()},
+                         {"/usr/share/paperplane/loader/first-stage.bin": sha(stage),
+                          "/usr/share/paperplane/loader/upgrade.conf": sha(conf)})
 
     def test_pphold_on_every_root(self):
         """Tap to power: pphold from the build cache, and the chip's factory hold in the facts for the menu and
@@ -1290,6 +1313,10 @@ class DefaultInputs:
         self.loader_config = loader_config()
         with open(os.path.join(os.path.dirname(self.loader), ".config"), "wb") as fh:
             fh.write(self.loader_config)
+        # The loaders it may replace in place: one that differs in its first stage alone.
+        self.old_loader = fake_bare_loader(size=120003, branch=0xEA000017)[:LOADER_SPL] + self.loader_bytes[LOADER_SPL:]
+        self.upgrades = {"format": 1, "first_stage_bytes": LOADER_SPL, "from": {"old": {
+            "sha256": hashlib.sha256(self.old_loader).hexdigest(), "size": len(self.old_loader)}}}
         self.count = 0
 
     @staticmethod
@@ -1325,19 +1352,27 @@ class DefaultInputs:
         pin = {"sha256": hashlib.sha256(self.loader_bytes).hexdigest(), "size": len(self.loader_bytes),
                "set": self.LOADER_SET, "memory_type": h700.MEMORY_DETECT,
                "config_sha256": hashlib.sha256(self.loader_config).hexdigest(),
+               "spl_sha256": hashlib.sha256(self.loader_bytes[:LOADER_SPL]).hexdigest(),
                **{f"vdd_dram_mv_{kind}": uv // 1000 for kind, uv in RAILS.items()}}
         pins = {self.variant: pin}
         pins.update(change)
         return {k: v for k, v in pins.items() if v is not None}
 
     def pinned(self, pins: dict) -> dict:
-        """A copy of pins with the stand-in default kernel file, raw Image and device tree pinned, and the kernel's
-        uname_r."""
+        """A copy of pins with the stand-in default kernel file, raw Image and device tree pinned, the kernel's
+        uname_r and the loaders the stand-in loader may replace."""
         pins = copy.deepcopy(pins)
+        pins["loader_upgrade"]["loaders"] = self.upgrades_file(self.upgrades, "upgrades.json")
         sha = lambda rel: hashlib.sha256(self.inputs.read(rel)).hexdigest()
         pins["kernel"]["pins"].update({rel: sha(rel) for rel in (self.kernel["file"], self.raw, self.tree)})
         pins["kernel"]["uname_r"][self.raw] = self.uname
         return pins
+
+    def upgrades_file(self, spec: dict, name: str) -> str:
+        path = os.path.join(self.tmp, name)
+        with open(path, "w") as fh:
+            json.dump(spec, fh)
+        return path
 
     def pins(self, kernel_pins: dict = None, uname: dict = None) -> dict:
         pins = self.pinned(h700.load_pins())
@@ -1756,6 +1791,38 @@ class DefaultRefusals(unittest.TestCase):
                      loader_pins={v: dict(pin, sha256="0" * 64)})
         self.refused(rf"has the {re.escape(v)} build's hash but not its size",
                      loader_pins={v: dict(pin, size=pin["size"] + 1)})
+
+    def test_loader_upgrade_that_does_not_fit_the_loader(self):
+        spec, pin = self.dflt.upgrades, self.dflt.loader_pins()[self.dflt.variant]
+        old = spec["from"]["old"]
+        for n, (change, pattern) in enumerate((
+                (dict(first_stage_bytes=4096), r"first_stage_bytes 4096, but .*'s SPL has 8192 bytes"),
+                (dict(format=2), "format 1 with the loaders to replace"),
+                ({"from": {}}, "format 1 with the loaders to replace"),
+                ({"from": {"old": dict(old, size=1)}}, r"old has 1 bytes and .* only a loader that differs"),
+                ({"from": {"old": dict(old, sha256=pin["sha256"])}}, "old: sha256 must be that of an earlier loader"))):
+            pins = self.dflt.pins()
+            pins["loader_upgrade"]["loaders"] = self.dflt.upgrades_file(dict(spec, **change), f"upgrades-{n}.json")
+            self.refused(pattern, pins=pins)
+        self.refused(r"first 8192 bytes are not its pinned sunxi-spl\.bin",
+                     loader_pins={self.dflt.variant: dict(pin, spl_sha256="0" * 64)})
+
+    def test_loader_upgrades_file_fits_the_pinned_loader(self):
+        pins = h700.load_pins()
+        with open(os.path.join(ROOT, pins["loader_upgrade"]["loaders"])) as fh:
+            spec = json.load(fh)
+        with open(os.path.join(ROOT, "locks", pins["loader"]["built"]["pins_file"])) as fh:
+            (locked,) = json.load(fh)["locked"]["outputs"].values()
+        self.assertEqual(spec["first_stage_bytes"], locked["sunxi-spl.bin"]["size"])
+        for name, item in spec["from"].items():
+            self.assertEqual(item["size"], locked["u-boot-sunxi-with-spl.bin"]["size"], name)
+            self.assertNotEqual(item["sha256"], locked["u-boot-sunxi-with-spl.bin"]["sha256"], name)
+        (variant, pin), = h700.load_built_loader_pins(pins).items()
+        path = os.path.join(ROOT, "work", "loader-build", "h700", variant, "u-boot-sunxi-with-spl.bin")
+        if not os.path.isfile(path):
+            self.skipTest(f"no {variant} build in work/loader-build/h700 (tools/build_loader_h700.sh)")
+        upgrade = h700.load_loader_upgrade(h700.read_bare_loader(path, pins), pin, pins)
+        self.assertEqual(hashlib.sha256(upgrade["first_stage"]).hexdigest(), locked["sunxi-spl.bin"]["sha256"])
 
     def test_loader_without_a_memory_map(self):
         """stamps uses the default map only by assumption; the default loader needs its own entry."""
@@ -2227,7 +2294,8 @@ class Refusals(unittest.TestCase):
         self.assertEqual(built["m3i"], {"sha256": "4f67f67cd800dfe7046c8ae15652562e4fe8e2717c1c04221a2559de402ac77b",
                                         "size": 558080, "set": "outputs", "memory_type": "detect",
                                         "panel_read": "pe6", "vdd_dram_mv_lpddr3": 1200, "vdd_dram_mv_lpddr4": 1100,
-                                    "config_sha256": "4d9ca343e780be4710dd4e24f955c044883e4f817088f46daf17178e62d17ff8"})
+                                    "config_sha256": "4d9ca343e780be4710dd4e24f955c044883e4f817088f46daf17178e62d17ff8",
+                                    "spl_sha256": "fd7a5ea074f15cb0c759151fb24de2b73a19172dceb7786571a8ea48916bcfcf"})
 
     def pins_file(self, record):
         path = os.path.join(self.tmpdir.name, f"pins-{len(os.listdir(self.tmpdir.name))}.json")

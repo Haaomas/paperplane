@@ -1,0 +1,14 @@
+{
+  "comment": "pploader, PaperPlane's in-place upgrade of the boot loader's first stage (H700 devices).",
+  "format": 1,
+  "name": "pploader",
+  "version": "1",
+  "licence": "GPL-3.0-or-later",
+  "build": {
+    "sdk": "musl",
+    "script": "packages/pploader/build.sh",
+    "inputs": ["packages/pploader/pploader.c", "packages/ppupdate/sha256.h"],
+    "outputs": ["pploader"],
+    "toolchain": "Alpine 3.20 gcc 13.2.1_git20240309-r1, musl-dev 1.2.5-r4, binutils 2.42-r1 (sdk/musl)"
+  }
+}

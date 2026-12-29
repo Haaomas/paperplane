@@ -50,6 +50,7 @@
     "boot_control": {"type": "object"},
     "update": {"type": "object"},
     "power_hold": {"type": "object"},
+    "loader_upgrade": {"type": "object"},
     "fat_repair": {"type": "object"},
     "tls": {"type": "object"},
     "ports": {"type": "object"},

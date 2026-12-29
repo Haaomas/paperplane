@@ -26,6 +26,8 @@ GAME_COMMS=${PAPERPLANE_GAME_COMMS:-retroarch}
 CAPTURE_TRIES=${PAPERPLANE_CAPTURE_TRIES:-40}
 # The card check before -f: about 2 s in all, in looks 0.05 s apart (card_guard).
 GUARD_STEPS=${PAPERPLANE_GUARD_STEPS:-40}
+# Looks 0.05 s apart for the loader upgrade's result (upgrade_loader): 3 s.
+LOADER_STEPS=${PAPERPLANE_LOADER_STEPS:-60}
 # Looks 0.1 s apart for a record in flight before GAMES is unmounted (lock_records).
 RECORD_WAIT_TRIES=${PAPERPLANE_RECORD_WAIT_TRIES:-30}
 # The sum of the steps' own limits is longer than the watchdog: after its start, a game's 5 s save wait (5.1 s), the
@@ -35,7 +37,8 @@ RECORD_WAIT_TRIES=${PAPERPLANE_RECORD_WAIT_TRIES:-30}
 # left until GAMES_BY_MS after the watchdog's start (their own limits stay the most they get, 1 s the least), and each
 # ends within its budget and RADIO_SLACK: ppbt and ppwifi wait for nothing once their budget is spent. Every step
 # before the radios at its limit: 7.45 s, then both radios 3 + 0.5 s, so GAMES's unmount starts by about 11 s and has
-# its 2 s and its syncs before the watchdog at 15 s. The network services' wait gets nothing then;
+# its 2 s and its syncs before the watchdog at 15 s. The loader upgrade (3 s) starts only before GAMES_BY_MS, so it
+# ends before the watchdog. The network services' wait gets nothing then;
 # their stops at their limits (3.5 s) move GAMES's unmount to about 12.5 s. The record after it may then be cut
 # short; the watchdog's -f syncs.
 GAMES_BY_MS=$(( (SHUTDOWN_WATCHDOG_SECS - 4) * 1000 ))
@@ -575,6 +578,77 @@ unmount_games() {
     kmsg "pp_shutdown: game partition unmount: $UNMOUNT_RESULT"
 }
 
+# On a charger, or 10 % or more: the write is short, but a battery near empty may not hold its voltage. Supplies by
+# type, as the menu finds them.
+loader_power_ok() {
+    local d bat
+    bat=
+    for d in "$SYS"/class/power_supply/*; do
+        read_first_line "$d/type"
+        case $LINE in
+            Battery) bat=${bat:-$d} ;;
+            USB|Mains)
+                read_first_line "$d/online"
+                is_uint "$LINE" && [ "$LINE" -gt 0 ] && return 0 ;;
+        esac
+    done
+    [ -n "$bat" ] || return 1
+    read_first_line "$bat/status"
+    case $LINE in Charging|Full|'Not charging') return 0 ;; esac
+    read_first_line "$bat/capacity"
+    is_uint "$LINE" && [ "$LINE" -ge 10 ]
+}
+
+# system_is_good DISK: the boot control record names the running system as the good one, with no trial pending.
+system_is_good() {
+    local word slot
+    slot=
+    read_first_line "$PROC/cmdline"
+    for word in $LINE; do
+        case $word in root=/dev/*p[0-9]) slot=${word##*p} ;; esac
+    done
+    case " $("$PAPERPLANE_ROOT/usr/sbin/ppbootctl" show "$1" 2>/dev/null) " in
+        *" good=$slot trial=0 "*) return 0 ;;
+    esac
+    return 1
+}
+
+# An update writes only a system partition, so the system it installed brings the card's boot loader up to date here.
+# Power lost during the write leaves a card that does not start: only here, where nothing else uses the card, and not on
+# a low battery. What did not run is tried again at the next power-off.
+LOADER_UPGRADE_DIR=$PAPERPLANE_ROOT/usr/share/paperplane/loader
+run_pploader() {
+    local disk
+    card_partition 1
+    disk=${PART_DEV%p1}
+    if system_is_good "$disk"; then
+        "$PAPERPLANE_ROOT/usr/sbin/pploader" "$LOADER_UPGRADE_DIR" "$disk"
+    else
+        printf 'result=skipped: system not confirmed\n'
+    fi >"$RUN_DIR/loader_upgrade.tmp" 2>&1
+    mv -f "$RUN_DIR/loader_upgrade.tmp" "$RUN_DIR/loader_upgrade"
+}
+
+upgrade_loader() {
+    [ -r "$LOADER_UPGRADE_DIR/upgrade.conf" ] || return 0
+    left_tenths
+    if [ "$LEFT" = 0 ]; then
+        printf 'result=skipped: no time left\n' >"$RUN_DIR/loader_upgrade"
+    elif ! loader_power_ok; then
+        printf 'result=skipped: battery\n' >"$RUN_DIR/loader_upgrade"
+    else
+        bounded "$LOADER_STEPS" run_pploader
+        [ "$BOUNDED_RC" != timeout ] || printf 'result=timeout\n' >"$RUN_DIR/loader_upgrade"
+    fi
+    read_first_line "$RUN_DIR/loader_upgrade"
+    case $LINE in
+        result=current|result=skipped*) return 0 ;;
+        # Marked as a failure so that a write always gets a boot record, which then reads the loader again.
+        result=upgraded*|result=failed*|result=timeout) failure_mark loader-upgrade; rm -f "$RUN_DIR/loader" ;;
+    esac
+    kmsg "pp_shutdown: loader upgrade: $LINE"
+}
+
 # CARD_LEFT: the boot card's partitions and the games card still mounted, as dev:mountpoint:rw|ro words, but not the
 # read-only root (/dev/root at /, which is never touched; a writable root is listed as :root).
 card_left() {
@@ -675,6 +749,7 @@ lock_records
 locked=$?
 unmount_games
 [ "$locked" != 0 ] || rmdir "$LOG_LOCK" 2>/dev/null
+upgrade_loader
 # Whether boot.sh's settled timer (10 s: logger, the reboot test's Wi-Fi) fired before or during this.
 if [ "$settled_at_start" = 1 ]; then SETTLED_WHEN=before
 elif [ -e "$RUN_DIR/t_settled" ]; then SETTLED_WHEN=during

@@ -1549,6 +1549,30 @@ def stage_power_hold(stage: str, pins: dict, repo_root: str, facts: dict):
                        "(packages/pphold)"}
 
 
+LOADER_UPGRADE_TOOL = "usr/sbin/pploader"
+LOADER_UPGRADE_DIR = "usr/share/paperplane/loader"
+
+
+def stage_loader_upgrade(stage: str, pins: dict, repo_root: str, upgrade: dict) -> dict:
+    """pploader on the root (LOADER_UPGRADE_TOOL), as the chip's loader_upgrade.binaries.pploader pins it, and its files
+    (upgrade: {"first_stage", "conf"}) in LOADER_UPGRADE_DIR."""
+    pin = pins["loader_upgrade"]["binaries"]["pploader"]
+    data = stage_static_tool(stage, LOADER_UPGRADE_TOOL, pin, repo_root, "loader upgrade")
+    folder = os.path.join(stage, LOADER_UPGRADE_DIR)
+    if os.path.lexists(folder):
+        raise BuildError(f"{LOADER_UPGRADE_DIR} is already on the root: only the builder writes it")
+    os.makedirs(folder)
+    files = {}
+    for name, blob in (("first-stage.bin", upgrade["first_stage"]), ("upgrade.conf", upgrade["conf"].encode())):
+        target = os.path.join(folder, name)
+        with open(target, "wb") as fh:
+            fh.write(blob)
+        os.chmod(target, 0o644)
+        files[f"/{LOADER_UPGRADE_DIR}/{name}"] = {"sha256": sha256_bytes(blob), "bytes": len(blob)}
+    return {"tool": "/" + LOADER_UPGRADE_TOOL, "sha256": pin["sha256"], "bytes": len(data), "files": files,
+            "from": upgrade["from"], "used_by": "shutdown.sh at a power-off or restart (packages/pploader)"}
+
+
 # ------------------------------------------------------------------ Wi-Fi ---
 
 PPWIFI_DEVICE_CONF = "etc/ppwifi/device.conf"

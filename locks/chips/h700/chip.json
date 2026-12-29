@@ -212,6 +212,14 @@
      "bytes": 1085
     }
    }
+  },
+  "loader_upgrade": {
+   "binaries": {
+    "pploader": {
+     "sha256": "21ae91bbc79b24d1a28869f4edea3c197ce8a915140f08264c238982b4be99ab",
+     "bytes": 67080
+    }
+   }
   }
  }
 }

@@ -1,0 +1,11 @@
+{
+  "comment": "The released loaders whose first stage (SPL) a running system replaces in place with its own loader's (packages/pploader): only one whose bytes after the first stage are the current loader's.",
+  "format": 1,
+  "first_stage_bytes": 40960,
+  "from": {
+    "m3h": {
+      "sha256": "2f93c271176c99a1e41397df84d50e09893cbd9a046f9983da8e86065f6fa789",
+      "size": 558080
+    }
+  }
+}

@@ -346,6 +346,16 @@
    }
   }
  },
+ "loader_upgrade": {
+  "comment": "pploader (packages/pploader), which shutdown.sh runs to replace the first stage of a released loader in place, and the loaders it may replace.",
+  "loaders": "chips/h700/loader/upgrades.json",
+  "binaries": {
+   "pploader": {
+    "package": "pploader",
+    "output": "pploader"
+   }
+  }
+ },
  "fat_repair": {
   "comment": "Copied from chips/rk3326/chip.json fat_repair: the static AArch64 fsck.fat, fsck.exfat and e2fsck, used unchanged.",
   "binaries": {

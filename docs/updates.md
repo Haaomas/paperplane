@@ -2,8 +2,8 @@
 
 A PaperPlane card holds two complete systems, `SYSTEM-A` and `SYSTEM-B` ([architecture.md](architecture.md#card-layout)).
 One runs; an update writes the other and starts it on trial. A system that fails to start on its trial is never
-started again, and the card returns to the system it ran before. The boot loader, `BOOT` and `GAMES` are never
-written by an update.
+started again, and the card returns to the system it ran before. An update never writes `BOOT` or `GAMES`; on H700
+devices the updated system may replace [the boot loader](#the-boot-loader).
 
 ## Versions
 
@@ -32,6 +32,16 @@ trial system fails to come up, the next start returns to the good system and the
 menu then shows "Updated to VERSION" or "Update not installed" once.
 
 The same code reads and writes the record in U-Boot (the `ppslot` command) and in Linux (`ppbootctl`).
+
+## The boot loader
+
+Installing an update does not write the boot loader. On H700 devices the updated system may replace it: at a
+power-off or restart, `pploader` (`packages/pploader`) brings the card's loader to the one the system was built with if
+the card's loader is one of the released loaders in `chips/h700/loader/upgrades.json`, and reads the card back. This
+happens only when the result is exactly the system's own loader, the running system is the good one with no trial
+pending, and the battery is at 10 % or more or a charger is connected.
+
+Power lost during the write leaves a card that does not start until the boot loader is written again on a computer.
 
 ## Update files
 

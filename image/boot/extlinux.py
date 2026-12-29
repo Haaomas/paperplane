@@ -102,6 +102,7 @@ BOOT0_MAGIC = b"eGON.BT0"   # U-Boot v2026.01 include/sunxi_image.h:19, at byte 
 BROM_STAMP_VALUE = 0x5F0A6C39
 EGON_HEADER = struct.Struct("<I8sII")
 LOADER_BIN_NAME = "u-boot-sunxi-with-spl.bin"
+SPL_BIN_NAME = "sunxi-spl.bin"
 # The loader's pins file keeps its builds in sets, same format each: every top-level key that starts with "outputs"
 # is one, read by name. A variant is looked up in all.
 LOADER_PIN_SET_PREFIX = "outputs"
@@ -798,12 +799,14 @@ def load_built_loader_pins(pins: dict) -> dict:
             if variant in found and found[variant]["sha256"] != item["sha256"]:
                 raise BuildError(f"{path}: loader variant {variant} is pinned twice, with different hashes "
                                  f"({found[variant]['set']} and {pin_set})")
-            config = files.get(LOADER_CONFIG_NAME)
+            config, spl = files.get(LOADER_CONFIG_NAME), files.get(SPL_BIN_NAME)
             found.setdefault(variant, dict({"sha256": item["sha256"], "size": item.get("size"), "set": pin_set},
                                            **{k: files[k] for k in ("memory_type", "panel_read") + tuple(
                                                f"vdd_dram_mv_{t}" for t in MEMORY_TYPES) if k in files},
                                            **({"config_sha256": config["sha256"]} if isinstance(config, dict)
-                                              and isinstance(config.get("sha256"), str) else {})))
+                                              and isinstance(config.get("sha256"), str) else {}),
+                                           **({"spl_sha256": spl["sha256"]} if isinstance(spl, dict)
+                                              and isinstance(spl.get("sha256"), str) else {})))
     return found
 
 
@@ -861,6 +864,37 @@ def check_loader_memory(loader: dict, device: dict, pins: dict) -> dict:
                              f"memory.vdd_dram_mv.{kind} says {device['vdd_dram_by_type'][kind] // 1000} mV")
         rails[kind] = mv * 1000
     return rails
+
+
+def load_loader_upgrade(loader: dict, pin: dict, pins: dict) -> dict:
+    """What pploader needs to replace a released loader's first stage with this loader's: {"first_stage": its bytes,
+    checked against the pinned SPL, "conf": upgrade.conf's text, "from": the names of the loaders it may replace, from
+    the chip's loader_upgrade.loaders file}."""
+    where = pins["loader_upgrade"]["loaders"]
+    try:
+        with open(os.path.join(REPO_ROOT, where), "rb") as fh:
+            spec = json.load(fh)
+    except (OSError, ValueError) as exc:
+        raise BuildError(f"{where}: cannot read it ({exc})")
+    length, old = spec.get("first_stage_bytes"), spec.get("from")
+    if spec.get("format") != 1 or not isinstance(old, dict) or not old:
+        raise BuildError(f"{where}: format 1 with the loaders to replace in from")
+    if length != loader["egon"]["spl_length"]:
+        raise BuildError(f"{where}: first_stage_bytes {length}, but {loader['variant']}'s SPL has "
+                         f"{loader['egon']['spl_length']} bytes")
+    for name, item in old.items():
+        if not re.fullmatch(r"[0-9a-f]{64}", str(item.get("sha256"))) or item["sha256"] == loader["file_sha256"]:
+            raise BuildError(f"{where}: {name}: sha256 must be that of an earlier loader")
+        if item.get("size") != loader["length"]:
+            raise BuildError(f"{where}: {name} has {item.get('size')} bytes and {loader['variant']} {loader['length']}: "
+                             "only a loader that differs in its first stage alone can be replaced in place")
+    first_stage = loader["data"][:length]
+    if sha256_bytes(first_stage) != pin.get("spl_sha256"):
+        raise BuildError(f"loader: {loader['variant']}'s first {length} bytes are not its pinned {SPL_BIN_NAME}")
+    conf = ("# Written by tools/build_image.py for pploader.\n"
+            f"bytes={loader['length']}\nto={loader['file_sha256']}\n"
+            + "".join(f"from={item['sha256']}\n" for _name, item in sorted(old.items())))
+    return {"first_stage": first_stage, "conf": conf, "from": sorted(old)}
 
 
 def loader_conf(loader: dict) -> str:
@@ -1477,6 +1511,7 @@ def load_boot(*, candidate, default_path, device_dir, device_facts, from_default
     loader_boot = check_loader_boot_command(loader_path, dflt["default"]["loader"]["variant"], default_pin)
     memory_rails = check_loader_memory(loader, device, pins)
     panel_read = check_panel_read(device, default_pin, dflt["default"]["loader"]["variant"])
+    loader_upgrade = load_loader_upgrade(loader, default_pin, pins)
     warnings += loader["warnings"]
     required = tuple(pins["kernel"]["required_strings"])
     maps = loader_memory_maps(device, loader)
@@ -1618,18 +1653,19 @@ def kernel_words(*, device, device_dir, device_facts, dflt, entries, from_defaul
     return locals()
 
 
-def identify(*, boot_hashes, entries, loader, name, system_boot_hashes, **_):
-    """The boot module's part of the build id (root.identify): the entries, BOOT's files, the system's /boot files and
-    the loader range; the image's label is the frontend's name (or the text menu's)."""
+def identify(*, boot_hashes, entries, loader, loader_upgrade, name, system_boot_hashes, **_):
+    """The boot module's part of the build id (root.identify): the entries, BOOT's files, the system's /boot files, the
+    loader range and the loaders it may replace; the image's label is the frontend's name (or the text menu's)."""
     return {"boot_identity": {"entries": entries["spec"], "entries_sha256": entries["sha256"], "boot_files": boot_hashes,
-                              "system_boot": system_boot_hashes, "loader": loader["range_sha256"]},
+                              "system_boot": system_boot_hashes, "loader": loader["range_sha256"],
+                              "loader_upgrade": loader_upgrade["conf"]},
             "image_label": name}
 
 
-def root_files(*, in_root, loader, stage, system_boot, **_):
+def root_files(*, in_root, loader, loader_upgrade, pins, repo_root, stage, system_boot, **_):
     """The boot module's own files on the root (root.stage_base, then this, then root.stage_root): the system's /boot
-    (in_root: the kernels, the trees and the entry files, which the loader reads from the system partition), and the
-    loader's record (LOADER_CONF), which the logger checks the card's loader range against."""
+    (in_root: the kernels, the trees and the entry files, which the loader reads from the system partition), the
+    loader's record (LOADER_CONF), which the logger checks the card's loader range against, and the loader upgrade."""
     system_boot_report = common.stage_system_boot(stage, system_boot) if in_root else None
     conf = loader_conf(loader)
     target = os.path.join(stage, LOADER_CONF)
@@ -1638,7 +1674,8 @@ def root_files(*, in_root, loader, stage, system_boot, **_):
     with open(target, "w") as fh:
         fh.write(conf)
     os.chmod(target, 0o644)
-    return {"conf": conf, "system_boot_report": system_boot_report}
+    return {"conf": conf, "system_boot_report": system_boot_report,
+            "loader_upgrade_report": common.stage_loader_upgrade(stage, pins, repo_root, loader_upgrade)}
 
 
 def check_root(*, frontend, frontend_words, overlay_words, stage, **_):
@@ -1668,7 +1705,8 @@ def check_written(*, image_sha, **_):
 
 
 def manifest_part(*, boot_hashes, conf, default_report, device, dflt, entries, entry_report, fallback_report,
-                  from_default, frontend_words_report, in_root, kernels, loader, loader_boot, loader_path, maps,
+                  from_default, frontend_words_report, in_root, kernels, loader, loader_boot, loader_path,
+                  loader_upgrade_report, maps,
                   memory_rails, notices, on_boot, options, overlay_words_report, pin_report, readme, sequence,
                   system_boot_report, trees, wireless_on, **_):
     """The boot module's part of the manifest (pipeline.build: after build_id, image, image_sha256 and image_bytes;
@@ -1706,6 +1744,7 @@ def manifest_part(*, boot_hashes, conf, default_report, device, dflt, entries, e
             "source": {k: loader["record"].get(k) for k in ("source_image", "source_image_sha256", "made_by")},
             "memory_maps_checked": [m["name"] for m in maps],
             "boot_command": loader_boot,
+            "upgrade": loader_upgrade_report,
         }, file_sha256=loader["file_sha256"], file_bytes=loader["length"], pinned_build=loader["variant"],
             pinned_in=loader.get("pinned_in"), pins_file=loader["pins_file"], egon=loader["egon"],
             after_the_file=f"zeros up to sector {LOADER_END_SECTOR - 1}"),

@@ -37,7 +37,7 @@ Neither loader shows a logo or waits for a key. The kernel has no initramfs.
 | --- | --- | --- | --- |
 | MBR | 0 | 1 sector | Partition entries 1, 2 and 4; entry 3 is added on the first start |
 | Boot control record | 8 | 2 sectors | Two copies of the record that chooses the system partition |
-| Loader | 16 (H700), 64 (RK3326) | up to sector 32767 | The boot loader; never written by an update |
+| Loader | 16 (H700), 64 (RK3326) | up to sector 32767 | The boot loader; an updated H700 system may replace it ([updates.md](updates.md#the-boot-loader)) |
 | Partition 1, `BOOT` | 32768 | 256 MiB | FAT32: the card's own files (`card.txt`, the SD tuning cache, the panel choice, `logs/`, `README.txt`) |
 | Partition 2, `SYSTEM-A` | 557056 | 1 GiB | ext4: a complete system, its kernel and device trees in `/boot` |
 | Partition 4, `SYSTEM-B` | 2654208 | 1 GiB | ext4: the second system, filled by the first update |
@@ -69,7 +69,8 @@ only), time (`pptime`), file transfer (`ppxfer`), SSH (`ppssh`), Tailscale and S
 them runs before the menu's first frame.
 
 At power-off, `system/lib/paperplane/shutdown.sh` stops the frontend's session, stops the services and radios,
-writes all data to the cards, unmounts the games card and `GAMES`, and writes the card log to `BOOT`. A watchdog powers the device off if
+writes all data to the cards, unmounts the games card and `GAMES`, upgrades the boot loader when it is due
+([updates.md](updates.md#the-boot-loader)), and writes the card log to `BOOT`. A watchdog powers the device off if
 any step hangs.
 
 The shared scripts hold no device's names, numbers or addresses. The image builder writes the device's facts to

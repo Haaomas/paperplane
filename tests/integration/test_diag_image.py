@@ -316,6 +316,10 @@ class GamesSetup(ImageCase):
         self.assertEqual(self.manifest["power_hold"], "none")
         self.assertIn("PP_POWER_ON_HOLD_MS=''\n", self.fs.read(self.tree["/" + common.DEVICE_FACTS_CONF]).decode())
 
+    def test_no_loader_upgrade_on_the_rk3326(self):
+        self.assertFalse([p for p in self.tree if p.startswith("/" + common.LOADER_UPGRADE_DIR)
+                          or p == "/" + common.LOADER_UPGRADE_TOOL])
+
     def test_skeleton_has_the_empty_update_folder(self):
         entries = self.games_entries()
         self.assertEqual(entries.get("/Update"), {"dir": True})

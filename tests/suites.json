@@ -192,6 +192,17 @@
    "limit": 120
   },
   {
+   "name": "test_pploader",
+   "argv": [
+    "python3",
+    "-I",
+    "tests/unit/test_pploader.py"
+   ],
+   "tier": "fast",
+   "unittest": true,
+   "limit": 120
+  },
+  {
    "name": "test_ppbootctl",
    "argv": [
     "python3",
@@ -296,6 +307,17 @@
     "python3",
     "-I",
     "tests/behaviour/test_bootctl.py"
+   ],
+   "tier": "fast",
+   "unittest": true,
+   "limit": 120
+  },
+  {
+   "name": "test_loader_upgrade",
+   "argv": [
+    "python3",
+    "-I",
+    "tests/behaviour/test_loader_upgrade.py"
    ],
    "tier": "fast",
    "unittest": true,
