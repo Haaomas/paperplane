@@ -172,5 +172,5 @@ the Linux kernel patches and device trees (each as its header states), the U-Boo
 `ppbootctl`, which shares its record code with U-Boot (GPL-2.0-only, `LICENSES/GPL-2.0-only.txt`). Patches and build
 configurations for other projects follow those projects' licences. Third-party components and their licences are listed
 in `THIRD_PARTY.md`; every upstream file is pinned by URL and SHA-256 (`python3 -I tools/fetch.py list`). The Snes9x,
-PicoDrive, FinalBurn Neo and ParaLLEl N64 cores and the Art Book Next theme are for non-commercial use only; the menu's
-`PP_NONCOMMERCIAL=0` builds images without them.
+PicoDrive, FinalBurn Neo, ParaLLEl N64 and PUAE 2021 cores and the Art Book Next theme are for non-commercial use only;
+the menu's `PP_NONCOMMERCIAL=0` builds images without them.

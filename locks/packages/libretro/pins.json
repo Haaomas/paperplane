@@ -223,6 +223,56 @@
      "sha256": "442d6582ced64dfe6ca72ea08ff53545aa08e31c00ed1307d36d65ac46191eac",
      "bytes": 1117744
     }
+   },
+   "libretro-mupen64plus-next": {
+    "rk3326": {
+     "sha256": "f6bd180bdabbb7a75ac43eb75c31dfce80c7870e68fba5384586203dade77ace",
+     "bytes": 3757464
+    },
+    "h700": {
+     "sha256": "9fea7402e9c65313110800b0acb5d6a3d6b76471c8c6826d198978e09ac8ccf4",
+     "bytes": 3823000
+    }
+   },
+   "libretro-puae2021": {
+    "rk3326": {
+     "sha256": "1fa4859b825790edf48b4452b0f933d4ea52d8614451a7284a6aad329d97a90a",
+     "bytes": 9784848
+    },
+    "h700": {
+     "sha256": "50cc0741495eddf1f8affcbf44b3eb12c87875005e949ca41a7f4c83701fb4ad",
+     "bytes": 9784848
+    }
+   },
+   "libretro-arqm68k": {
+    "rk3326": {
+     "sha256": "3c185600a1eca4a16224b113431cb04b75bc3422da53bc540d792f869c94aa89",
+     "bytes": 6153584
+    },
+    "h700": {
+     "sha256": "274be77b7967629009c4b49d2d4f95a2b92a0097cc014d233f0fa03ed32c9fdf",
+     "bytes": 6153584
+    }
+   },
+   "libretro-dsperate": {
+    "rk3326": {
+     "sha256": "927920d04f175f20f0c73ccae35d12f656bd7a3c7f47cc6baf737073ed4a2e60",
+     "bytes": 2103176
+    },
+    "h700": {
+     "sha256": "cd523fb1ccd5513fd3249b73779bbc85441dea1b27eb60a7ea712ff49772700f",
+     "bytes": 2103176
+    }
+   },
+   "libretro-arqnds": {
+    "rk3326": {
+     "sha256": "fc6766ad3a68103fb7bafd47e46a192cab103b1a2a5f1916d1f4118f6ebe37d9",
+     "bytes": 2529080
+    },
+    "h700": {
+     "sha256": "82eb3b4257b248fe952c9d5e8773742ac852e228e0c012011d21680e76304b51",
+     "bytes": 2529080
+    }
    }
   },
   "system_files": {
