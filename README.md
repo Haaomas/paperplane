@@ -55,12 +55,12 @@ From the SoC's timer start at power-on (boot ROM included) to the menu's first f
 | Anbernic RG40XXH | Allwinner H700 | Supported |
 | Anbernic RG28XX | Allwinner H700 | Supported |
 | Anbernic RG34XXSP | Allwinner H700 | Supported |
-| Anbernic RG35XX Pro | Allwinner H700 | In testing |
+| Anbernic RG35XX Pro | Allwinner H700 | Supported |
 | Anbernic RG40XXV | Allwinner H700 | In testing |
-| Anbernic RG35XXSP | Allwinner H700 | In testing |
+| Anbernic RG35XXSP | Allwinner H700 | Supported |
 | Anbernic RG35XX Plus | Allwinner H700 | In testing |
-| Anbernic RG35XXH | Allwinner H700 | In testing |
-| Anbernic RG CubeXX | Allwinner H700 | In testing |
+| Anbernic RG35XXH | Allwinner H700 | Supported |
+| Anbernic RG CubeXX | Allwinner H700 | Supported |
 | Miyoo Flip | Rockchip RK3566 | Planned |
 
 R36S universal is for genuine R36S boards with Panel 4 (V12 Panel 4, V21, V22, R36XX, D3, R36H V20 and V21). Panel 0
