@@ -50,6 +50,14 @@
         "by": "ours"
       },
       "what": "libretro/libretro.c: with Left Stick as D-Pad off, the left stick moves the mouse"
+    },
+    {
+      "file": "0004-the-model-by-the-games-folder.patch",
+      "fuzz": 0,
+      "origin": {
+        "by": "ours"
+      },
+      "what": "libretro/libretro.c: a game not on the core's list starts as the model its folder names (amiga1200, amiga600)"
     }
   ],
   "build": {

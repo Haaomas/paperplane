@@ -236,21 +236,21 @@
    },
    "libretro-puae2021": {
     "rk3326": {
-     "sha256": "1fa4859b825790edf48b4452b0f933d4ea52d8614451a7284a6aad329d97a90a",
+     "sha256": "c5975deef045d1cb3788ba10a2607dd369434a7d338a2a425ebcd5074000d8ea",
      "bytes": 9784848
     },
     "h700": {
-     "sha256": "50cc0741495eddf1f8affcbf44b3eb12c87875005e949ca41a7f4c83701fb4ad",
+     "sha256": "763f61c3774539c5f39ec4980005af65a41d71d4ab2b3c358608397ecfb61108",
      "bytes": 9784848
     }
    },
    "libretro-arqm68k": {
     "rk3326": {
-     "sha256": "3c185600a1eca4a16224b113431cb04b75bc3422da53bc540d792f869c94aa89",
+     "sha256": "4be86810430ba215adf0a68f0eb6daa5db5addfe2d431a9841fde95fded6a62b",
      "bytes": 6153584
     },
     "h700": {
-     "sha256": "274be77b7967629009c4b49d2d4f95a2b92a0097cc014d233f0fa03ed32c9fdf",
+     "sha256": "906c0eaec7767be2eb31e9e2bd24a44fc185719dedf1a7df736bb93eb31564ab",
      "bytes": 6153584
     }
    },

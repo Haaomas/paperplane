@@ -49,6 +49,14 @@
         "by": "ours"
       },
       "what": "libretro-mapper.c: holding the button of the on-screen keyboard or the status bar no longer fast-forwards"
+    },
+    {
+      "file": "0004-the-model-by-the-games-folder.patch",
+      "fuzz": 0,
+      "origin": {
+        "by": "ours"
+      },
+      "what": "libretro-core.c: a game with no model in its name starts as the one its folder names (amiga1200, amiga600, amigacdtv)"
     }
   ],
   "build": {
