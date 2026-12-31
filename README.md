@@ -47,8 +47,8 @@ From the SoC's timer start at power-on (boot ROM included) to the menu's first f
 | --- | --- | --- |
 | A10 Mini V4 | Rockchip RK3326 | Supported |
 | R36S V30 | Rockchip RK3326 | Supported |
-| R36S universal | Rockchip RK3326 | In testing |
-| R36H Pro Max | Rockchip RK3326 | In testing |
+| R36S universal | Rockchip RK3326 | Supported |
+| R36H Pro Max | Rockchip RK3326 | Supported |
 | R36 Plus | Rockchip RK3326 | In testing |
 | Anbernic RG SP | Allwinner H700 | Supported |
 | Anbernic RG34XX | Allwinner H700 | Supported |
@@ -56,9 +56,9 @@ From the SoC's timer start at power-on (boot ROM included) to the menu's first f
 | Anbernic RG28XX | Allwinner H700 | Supported |
 | Anbernic RG34XXSP | Allwinner H700 | Supported |
 | Anbernic RG35XX Pro | Allwinner H700 | Supported |
-| Anbernic RG40XXV | Allwinner H700 | In testing |
+| Anbernic RG40XXV | Allwinner H700 | Supported |
 | Anbernic RG35XXSP | Allwinner H700 | Supported |
-| Anbernic RG35XX Plus | Allwinner H700 | In testing |
+| Anbernic RG35XX Plus | Allwinner H700 | Supported |
 | Anbernic RG35XXH | Allwinner H700 | Supported |
 | Anbernic RG CubeXX | Allwinner H700 | Supported |
 | Miyoo Flip | Rockchip RK3566 | Planned |
