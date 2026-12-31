@@ -39,7 +39,7 @@ probe() {
     record=$("$PPBOOTCTL" show "$disk") || fail 'cannot read boot control record'
     [ "$(record_field good)" = "$active" ] && [ "$(record_field trial)" = 0 ] || fail 'not on the confirmed slot or a trial is pending'
     device=$(value DEVICE "$RELEASE") || fail 'missing device'
-    case "$device" in rg28xx|rg34xx-sp) ;; *) fail "device $device not qualified for this migration";; esac
+    case "$device" in rg28xx|rg34xx-sp|rg-sp) ;; *) fail "device $device not qualified for this migration";; esac
     [ "$(value CHIP "$RELEASE")" = h700 ] || fail 'unexpected chip'
     version=$(value VERSION "$RELEASE") || fail 'missing version'
     seq=$(version_sequence "$version") || fail 'unknown version format'
