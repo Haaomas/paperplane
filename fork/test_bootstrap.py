@@ -57,6 +57,15 @@ class BootstrapTests(unittest.TestCase):
         self.assertIn('OK device=rg28xx', self.run_script('--probe'))
         self.assertEqual(self.keys.read_text(), OLD); self.assertFalse(self.backup.exists())
 
+    def test_rg_sp_030_slot4_probe(self):
+        release = self.root/'etc/paperplane-release'
+        release.write_text(release.read_text().replace('0.2.0', '0.3.0').replace('SEQUENCE=2000', 'SEQUENCE=3000').replace('DEVICE=rg28xx', 'DEVICE=rg-sp'))
+        (self.root/'proc/cmdline').write_text('root=/dev/mmcblk0p4 ro\n')
+        self.record.write_text('valid=1 copy=8 good=4 trial=0 tries=0 last=passed seq=3\n')
+        self.assertIn('OK device=rg-sp version=0.3.0 active=4', self.run_script('--probe'))
+        self.assertEqual(self.keys.read_text(), OLD)
+        self.assertFalse(self.backup.exists())
+
     def test_stage_and_restore(self):
         self.assertIn('STAGED:', self.run_script('--stage', self.pub, self.update))
         self.assertEqual(self.keys.read_text(), PUB+' haaomas-fork\n')
